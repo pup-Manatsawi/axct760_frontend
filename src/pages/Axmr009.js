@@ -624,12 +624,12 @@ function Axmr009() {
                                   {/* 🌟 Footer ดีไซน์ทึบ 100% (Solid Colors) ปิดรูโหว่และแก้ปัญหามองทะลุด้านหลังหายขาด */}
                 <tfoot>
                   {/* แถวที่ 1: SUM QTY (ลอยประทับอยู่เหนือแถว AVG พอดีเป๊ะ) */}
-                  <tr>
+                  <tr style={{ backgroundColor: 'var(--bg-color)' }}>
                     <td colSpan={8} style={{
                       position: 'sticky',
                       bottom: '41px', // ตรึงให้อยู่เหนือความสูงของแถว AVG ด้านล่างพอดี
                       zIndex: 11,
-                      backgroundColor: '#f8fafc', // 🌟 ปรับเป็นสีทึบ Slate 50
+                      backgroundColor: 'var(--bg-color)', // 🌟 ปรับเป็นสีทึบ Slate 50
                       padding: '10px 16px',
                       textAlign: 'right',
                       borderTop: '2px solid #10b981',
@@ -646,21 +646,24 @@ function Axmr009() {
                         fontWeight: '700',
                         letterSpacing: '0.4px',
                         color: '#047857',
-                        backgroundColor: '#e6f4ea', // 🌟 ปรับพื้นหลังป้ายกำกับเป็นสีเขียวทึบ
+                        backgroundColor: 'var(--bg-color)', // 🌟 ปรับพื้นหลังป้ายกำกับเป็นสีเขียวทึบ
                         border: '1px solid #10b981'
                       }}>
                         <span>∑</span> SUM QTY :
                       </span>
                     </td>
-                    <td style={{
+                                        <td style={{
                       position: 'sticky',
                       bottom: '41px',
                       zIndex: 11,
-                      backgroundColor: '#e6f4ea', // 🌟 ปรับช่องตัวเลขเป็นสีเขียวพาสเทลทึบ 100%
+                      /* 🌟 ซ้อนเลเยอร์สีเขียวโปร่งแสง 8% เรียบเสมอกัน ทับบนสีพื้นหลังระบบ */
+                      backgroundImage: 'linear-gradient(rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.08))',
+                      backgroundColor: 'var(--bg-color)', 
+                      
                       padding: '10px 16px',
                       fontSize: '14px',
                       fontWeight: '800',
-                      color: '#0f9d58', // 🌟 สีฟอนต์เขียวเข้มทึบ
+                      color: '#0f9d58', // สีฟอนต์เขียวเข้มทึบ
                       textAlign: 'right',
                       whiteSpace: 'nowrap',
                       fontVariantNumeric: 'tabular-nums',
@@ -669,24 +672,26 @@ function Axmr009() {
                     }}>
                       {totalAllQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
+
+
                     <td colSpan={headers.length - 9} style={{
                       position: 'sticky',
                       bottom: '41px',
                       zIndex: 11,
                       padding: '10px 16px',
                       borderTop: '2px solid var(--border-color)',
-                      backgroundColor: '#f8fafc', // 🌟 ฝั่งขวาที่เหลือถมสีทึบเพื่อบล็อคตารางเลื่อนทะลุ
+                      backgroundColor: 'var(--bg-color)', // 🌟 ฝั่งขวาที่เหลือถมสีทึบเพื่อบล็อคตารางเลื่อนทะลุ
                       borderRight: '1px solid var(--border-color)'
                     }}></td>
                   </tr>
 
                   {/* แถวที่ 2: AVG (ลอยชิดติดขอบล่างสุด bottom: 0) */}
-                  <tr>
+                  <tr style={{ backgroundColor: 'var(--bg-color)' }}>
                     <td colSpan={8} style={{
                       position: 'sticky',
                       bottom: 0,
                       zIndex: 11,
-                      backgroundColor: '#f8fafc', // 🌟 ปรับเป็นสีทึบ Slate 50
+                      backgroundColor: 'var(--bg-color)', // 🌟 ปรับเป็นสีทึบ Slate 50
                       padding: '10px 16px',
                       textAlign: 'right',
                       borderTop: '1px dashed var(--border-color)',
@@ -703,7 +708,7 @@ function Axmr009() {
                         fontWeight: '700',
                         letterSpacing: '0.4px',
                         color: '#1d4ed8',
-                        backgroundColor: '#e8f0fe', // 🌟 ปรับพื้นหลังป้ายกำกับเป็นสีฟ้าทึบ
+                        backgroundColor: 'var(--bg-color)', // 🌟 ปรับพื้นหลังป้ายกำกับเป็นสีฟ้าทึบ
                         border: '1px solid #2563eb'
                       }}>
                         <span>Ø</span> AVG :
@@ -713,11 +718,14 @@ function Axmr009() {
                       position: 'sticky',
                       bottom: 0,
                       zIndex: 11,
-                      backgroundColor: '#e8f0fe', // 🌟 ปรับช่องตัวเลขเป็นสีฟ้าพาสเทลทึบ 100%
+                      /* 🌟 ซ้อนเลเยอร์สีฟ้าโปร่งแสง 8% เรียบเสมอกัน ทับบนสีพื้นหลังระบบ */
+                      backgroundImage: 'linear-gradient(rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.08))',
+                      backgroundColor: 'var(--bg-color)', 
+                      
                       padding: '10px 16px',
                       fontSize: '14px',
                       fontWeight: '800',
-                      color: '#1a73e8', // 🌟 สีฟอนต์น้ำเงินทึบ
+                      color: '#1a73e8', // สีฟอนต์น้ำเงินทึบ
                       textAlign: 'right',
                       whiteSpace: 'nowrap',
                       fontVariantNumeric: 'tabular-nums',
@@ -726,13 +734,15 @@ function Axmr009() {
                     }}>
                       {weightedAvgPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
+
+
                     <td colSpan={headers.length - 9} style={{
                       position: 'sticky',
                       bottom: 0,
                       zIndex: 11,
                       padding: '10px 16px',
                       borderTop: '1px solid var(--border-color)',
-                      backgroundColor: '#f8fafc', // 🌟 ฝั่งขวาถมสีทึบบล็อคตัวอักษรทะลุ
+                      backgroundColor: 'var(--bg-color)', // 🌟 ฝั่งขวาถมสีทึบบล็อคตัวอักษรทะลุ
                       borderRight: '1px solid var(--border-color)'
                     }}></td>
                   </tr>
