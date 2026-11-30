@@ -1,0 +1,702 @@
+import React, { useState, useEffect, useMemo } from 'react';
+
+// ตารางช่วงวันของเทศกาลตามปี (รูปแบบ: 'MM-DD' ถึง 'MM-DD')
+const SEASON_SCHEDULE_BY_YEAR = {
+  2026: [
+    { season: 'newyear', start: '01-01', end: '01-05' },
+    { season: 'valentines', start: '02-13', end: '02-15' },
+    { season: 'cny', start: '02-16', end: '02-22' },
+    { season: 'songkran', start: '04-11', end: '04-17' },
+    { season: 'khaophansa', start: '07-28', end: '08-02' },
+    { season: 'motherday', start: '08-11', end: '08-13' },
+    { season: 'okphansa', start: '10-24', end: '10-28' },
+    { season: 'halloween', start: '10-29', end: '11-01' },
+    { season: 'loykrathong', start: '11-22', end: '11-26' },
+    { season: 'fatherday', start: '12-04', end: '12-06' },
+    { season: 'christmas', start: '12-18', end: '12-31' },
+  ],
+  2027: [
+    { season: 'newyear', start: '01-01', end: '01-05' },
+    { season: 'cny', start: '02-05', end: '02-11' },
+    { season: 'valentines', start: '02-13', end: '02-15' },
+    { season: 'songkran', start: '04-11', end: '04-17' },
+    { season: 'khaophansa', start: '07-18', end: '07-22' },
+    { season: 'motherday', start: '08-11', end: '08-13' },
+    { season: 'okphansa', start: '10-14', end: '10-18' },
+    { season: 'halloween', start: '10-29', end: '11-01' },
+    { season: 'loykrathong', start: '11-11', end: '11-15' },
+    { season: 'fatherday', start: '12-04', end: '12-06' },
+    { season: 'christmas', start: '12-18', end: '12-31' },
+  ],
+};
+
+// 1. ปีใหม่
+const NEWYEAR_SVG_ICONS = [
+  ({ size = 28, glow = 'rgba(253, 224, 71, 0.85)' }) => (
+    <svg width={size * 0.9} height={size * 1.2} viewBox="0 0 54 72" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M15 10 H39 L35 34 C34.4 37.5 31.8 40 28.5 40 H25.5 C22.2 40 19.6 37.5 19 34 L15 10 Z" fill="#FDE68A" fillOpacity="0.88" stroke="#FBBF24" strokeWidth="2" />
+      <path d="M16.5 18 H37.5" stroke="#F59E0B" strokeWidth="1.5" strokeDasharray="3 2" />
+      <circle cx="24" cy="14" r="2" fill="#FFFFFF" />
+      <circle cx="31" cy="24" r="2.2" fill="#FFFFFF" />
+      <line x1="27" y1="40" x2="27" y2="60" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" />
+      <ellipse cx="27" cy="61" rx="11" ry="3" fill="#F59E0B" />
+    </svg>
+  ),
+
+  ({ size = 28, glow = 'rgba(244, 114, 182, 0.85)' }) => (
+    <svg width={size} height={size * 1.15} viewBox="0 0 60 68" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M30 12 L10 56 H50 L30 12 Z" fill="#F43F5E" stroke="#FDE047" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M21 32 L39 36 M16 44 L44 48" stroke="#FDE047" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="30" cy="9" r="5.5" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.5" />
+    </svg>
+  ),
+
+  ({ size = 30, glow = 'rgba(251, 191, 36, 0.9)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 9px ${glow})` }}>
+      <circle cx="32" cy="32" r="4.5" fill="#FEF08A" />
+      <path d="M32 6 V22 M32 42 V58 M6 32 H22 M42 32 H58" stroke="#FBBF24" strokeWidth="3" strokeLinecap="round" />
+      <path d="M13.5 13.5 L24 24 M40 40 L50.5 50.5 M50.5 13.5 L40 24 M24 40 L13.5 50.5" stroke="#FB7185" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="32" cy="5" r="2.5" fill="#38BDF8" />
+      <circle cx="59" cy="32" r="2.5" fill="#34D399" />
+      <circle cx="32" cy="59" r="2.5" fill="#F472B6" />
+      <circle cx="5" cy="32" r="2.5" fill="#FDE047" />
+    </svg>
+  ),
+
+  ({ size = 26, glow = 'rgba(253, 224, 71, 0.9)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path
+        d="M32 5 C34.5 21 43 29.5 59 32 C43 34.5 34.5 43 32 59 C29.5 43 21 34.5 5 32 C21 29.5 29.5 21 32 5 Z"
+        fill="#FACC15"
+        stroke="#FEF9C3"
+        strokeWidth="1.6"
+      />
+    </svg>
+  ),
+];
+
+// 2. ตรุษจีน
+const CNY_SVG_ICONS = [
+  ({ size = 28, glow = 'rgba(255, 70, 50, 0.85)' }) => (
+    <svg width={size} height={size * 1.3} viewBox="0 0 60 78" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <circle cx="30" cy="5" r="2.8" stroke="#FBBF24" strokeWidth="2" />
+      <rect x="21" y="8" width="18" height="4.5" rx="2" fill="#D97706" />
+      <ellipse cx="30" cy="34" rx="22" ry="21" fill="#DC2626" stroke="#FBBF24" strokeWidth="1.8" />
+      <ellipse cx="30" cy="34" rx="12" ry="21" stroke="#FCA5A5" strokeWidth="1.2" opacity="0.6" />
+      <line x1="30" y1="13" x2="30" y2="55" stroke="#FCA5A5" strokeWidth="1.2" opacity="0.6" />
+      <rect x="21" y="55" width="18" height="4.5" rx="2" fill="#D97706" />
+      <line x1="25" y1="60" x2="24" y2="75" stroke="#FBBF24" strokeWidth="2.2" strokeLinecap="round" />
+      <line x1="30" y1="60" x2="30" y2="77" stroke="#F59E0B" strokeWidth="2.4" strokeLinecap="round" />
+      <line x1="35" y1="60" x2="36" y2="75" stroke="#FBBF24" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  ),
+
+  ({ size = 32, glow = 'rgba(250, 204, 21, 0.9)' }) => (
+    <svg width={size * 1.2} height={size * 0.9} viewBox="0 0 76 56" fill="none" style={{ filter: `drop-shadow(0 0 9px ${glow})` }}>
+      <path
+        d="M12 18 C16 26 24 28 38 28 C52 28 60 26 64 18 C67 27 65 40 55 44 H21 C11 40 9 27 12 18 Z"
+        fill="#F59E0B"
+        stroke="#FEF08A"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M16 16 C22 23 30 24 38 24 C46 24 54 23 60 16 C56 12 47 11 38 11 C29 11 20 12 16 16 Z"
+        fill="#FDE047"
+        stroke="#FEF9C3"
+        strokeWidth="1.5"
+      />
+      <ellipse cx="38" cy="17" rx="8" ry="3.5" fill="#FBBF24" stroke="#D97706" strokeWidth="1.2" />
+    </svg>
+  ),
+
+  ({ size = 28, glow = 'rgba(255, 70, 50, 0.85)' }) => (
+    <svg width={size} height={size * 1.2} viewBox="0 0 60 72" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <rect x="11" y="7" width="38" height="58" rx="6" fill="#DC2626" stroke="#FBBF24" strokeWidth="2.2" />
+      <path d="M11 22 Q30 33 49 22" stroke="#FBBF24" strokeWidth="2.2" fill="none" />
+      <circle cx="30" cy="35" r="8.5" fill="#FBBF24" />
+      <text x="30" y="39" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#B91C1C">福</text>
+    </svg>
+  ),
+
+  ({ size = 28, glow = 'rgba(251, 113, 133, 0.8)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <circle cx="32" cy="15" r="9.5" fill="#FB7185" />
+      <circle cx="48" cy="26" r="9.5" fill="#F43F5E" />
+      <circle cx="42" cy="45" r="9.5" fill="#FB7185" />
+      <circle cx="22" cy="45" r="9.5" fill="#F43F5E" />
+      <circle cx="16" cy="26" r="9.5" fill="#FB7185" />
+      <circle cx="32" cy="32" r="7" fill="#FDE047" />
+    </svg>
+  ),
+];
+
+// 3. วาเลนไทน์
+const VALENTINES_SVG_ICONS = [
+  ({ size = 28, glow = 'rgba(244, 63, 94, 0.85)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path
+        d="M32 54 C32 54 8 39 8 22 C8 14 14 9 21 9 C26 9 30 12 32 16 C34 12 38 9 43 9 C50 9 56 14 56 22 C56 39 32 54 32 54 Z"
+        fill="#F43F5E"
+      />
+      <ellipse cx="21" cy="20" rx="4.5" ry="2.5" transform="rotate(-25 21 20)" fill="#FFF1F2" opacity="0.7" />
+    </svg>
+  ),
+
+  ({ size = 28, glow = 'rgba(251, 113, 133, 0.8)' }) => (
+    <svg width={size} height={size * 1.1} viewBox="0 0 60 66" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M30 42 V60" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" />
+      <path d="M30 50 C22 47 18 51 22 55 C26 57 30 53 30 50 Z" fill="#4ADE80" />
+      <circle cx="30" cy="26" r="16" fill="#F43F5E" />
+      <path d="M30 14 C37 14 41 20 39 26 C37 32 30 34 26 30 C23 27 25 21 30 21" stroke="#FFE4E6" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+    </svg>
+  ),
+
+  ({ size = 30, glow = 'rgba(251, 113, 133, 0.8)' }) => (
+    <svg width={size * 1.15} height={size * 0.9} viewBox="0 0 70 54" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <rect x="6" y="10" width="58" height="36" rx="6" fill="#FFF1F2" stroke="#FB7185" strokeWidth="2.2" />
+      <path d="M8 13 L35 31 L62 13" stroke="#FB7185" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path
+        d="M35 39 C35 39 27 34 27 29 C27 26.8 29 25 31.2 25 C32.8 25 34.2 26 35 27.3 C35.8 26 37.2 25 38.8 25 C41 25 43 26.8 43 29 C43 34 35 39 35 39 Z"
+        fill="#E11D48"
+      />
+    </svg>
+  ),
+
+  ({ size = 24, glow = 'rgba(244, 114, 182, 0.85)' }) => (
+    <svg width={size} height={size} viewBox="0 0 56 56" fill="none" style={{ filter: `drop-shadow(0 0 7px ${glow})` }}>
+      <path
+        d="M28 46 C28 46 10 34 10 21 C10 15 15 11 20.5 11 C24 11 26.8 13 28 15.8 C29.2 13 32 11 35.5 11 C41 11 46 15 46 21 C46 34 28 46 28 46 Z"
+        fill="#F472B6"
+      />
+    </svg>
+  ),
+];
+
+// 4. สงกรานต์ (ขันตักน้ำ, ปืนฉีดน้ำแบบใหม่, เสื้อลายดอกชบาแบบใหม่, ก่อกองทรายที่วัด)
+const SONGKRAN_SVG_ICONS = [
+  // ขันตักน้ำ
+  ({ size = 28, glow = 'rgba(125, 211, 252, 0.75)' }) => (
+    <svg width={size * 1.1} height={size * 0.95} viewBox="0 0 66 56" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path
+        d="M11 20 H55 L49.5 43 C49 45.5 47 47.2 44.5 47.2 H21.5 C19 47.2 17 45.5 16.5 43 L11 20 Z"
+        fill="#38BDF8"
+        stroke="#E0F2FE"
+        strokeWidth="1.8"
+      />
+      <ellipse cx="33" cy="20" rx="22" ry="5" fill="#7DD3FC" stroke="#F0F9FF" strokeWidth="1.6" />
+      <path d="M55 24 C60 25 61 31 56 33" stroke="#BAE6FD" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+    </svg>
+  ),
+
+  // ปืนฉีดน้ำ (ทรงโค้งมนดูเป็นปืนฉีดน้ำชัดขึ้น ไม่มีน้ำพุ่งออก)
+  ({ size = 30, glow = 'rgba(56, 189, 248, 0.78)' }) => (
+    <svg width={size * 1.18} height={size} viewBox="0 0 72 60" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      {/* ลำกล้องและหัวฉีด */}
+      <path
+        d="M44 21 H61 C63.2 21 65 22.8 65 25 V29 C65 31.2 63.2 33 61 33 H44 V21 Z"
+        fill="#0284C7"
+        stroke="#E0F2FE"
+        strokeWidth="1.6"
+      />
+      <rect x="64" y="23.5" width="4" height="7" rx="1.5" fill="#FACC15" />
+
+      {/* บอดี้ปืนโค้งมน */}
+      <path
+        d="M14 20 C14 17.8 15.8 16 18 16 H44 C46.2 16 48 17.8 48 20 V35 C48 37.2 46.2 39 44 39 H31 L27 52 C26.4 53.8 24.6 55 22.7 55 H18.5 C16.2 55 14.5 53 15 50.8 L18.5 39 H16 C14.9 39 14 38.1 14 37 V20 Z"
+        fill="#38BDF8"
+        stroke="#F0F9FF"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+
+      {/* แทงก์น้ำด้านบน */}
+      <rect x="21" y="9" width="18" height="7" rx="3.5" fill="#F97316" stroke="#FFEDD5" strokeWidth="1.4" />
+
+      {/* ไกปืนและแถบตกแต่ง */}
+      <path d="M33 39 C33 43.5 30 46 27.5 46" stroke="#E0F2FE" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <rect x="22" y="23" width="17" height="5" rx="2.5" fill="#FACC15" />
+    </svg>
+  ),
+
+  // เสื้อลายดอกชบา (เสื้อฮาวายคอปกเปิด มีกระดุม และดอกชบาขาวเกสรแดงทรงสวย)
+  ({ size = 30, glow = 'rgba(239, 68, 68, 0.78)' }) => (
+    <svg width={size * 1.12} height={size * 1.08} viewBox="0 0 70 66" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      {/* ตัวเสื้อฮาวายและแขนสั้น */}
+      <path
+        d="M24 10 L35 16 L46 10 L62 19 L56 32 L47 28 V56 H23 V28 L14 32 L8 19 L24 10 Z"
+        fill="#DC2626"
+        stroke="#FCA5A5"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      {/* ปกเสื้อฮาวายซ้าย-ขวา */}
+      <path d="M24 10 L35 23 L29 29 L22 17 Z" fill="#B91C1C" stroke="#FECACA" strokeWidth="1" />
+      <path d="M46 10 L35 23 L41 29 L48 17 Z" fill="#B91C1C" stroke="#FECACA" strokeWidth="1" />
+
+      {/* สาบเสื้อและกระดุม */}
+      <line x1="35" y1="23" x2="35" y2="56" stroke="#991B1B" strokeWidth="1.5" />
+      <circle cx="35" cy="34" r="1.4" fill="#FEF2F2" />
+      <circle cx="35" cy="43" r="1.4" fill="#FEF2F2" />
+      <circle cx="35" cy="51" r="1.4" fill="#FEF2F2" />
+
+      {/* ดอกชบาขาวเกสรแดง 1 */}
+      <circle cx="27" cy="33" r="2.2" fill="#FFFFFF" />
+      <circle cx="29.1" cy="34.5" r="2.2" fill="#FFFFFF" />
+      <circle cx="28.3" cy="37" r="2.2" fill="#FFFFFF" />
+      <circle cx="25.7" cy="37" r="2.2" fill="#FFFFFF" />
+      <circle cx="24.9" cy="34.5" r="2.2" fill="#FFFFFF" />
+      <circle cx="27" cy="35" r="1.1" fill="#EF4444" />
+
+      {/* ดอกชบาขาวเกสรแดง 2 */}
+      <circle cx="43" cy="35" r="2.2" fill="#FFFFFF" />
+      <circle cx="45.1" cy="36.5" r="2.2" fill="#FFFFFF" />
+      <circle cx="44.3" cy="39" r="2.2" fill="#FFFFFF" />
+      <circle cx="41.7" cy="39" r="2.2" fill="#FFFFFF" />
+      <circle cx="40.9" cy="36.5" r="2.2" fill="#FFFFFF" />
+      <circle cx="43" cy="37" r="1.1" fill="#EF4444" />
+
+      {/* ดอกชบาขาวเกสรแดง 3 */}
+      <circle cx="28" cy="47" r="2.1" fill="#FFFFFF" />
+      <circle cx="30" cy="48.4" r="2.1" fill="#FFFFFF" />
+      <circle cx="29.2" cy="50.8" r="2.1" fill="#FFFFFF" />
+      <circle cx="26.8" cy="50.8" r="2.1" fill="#FFFFFF" />
+      <circle cx="26" cy="48.4" r="2.1" fill="#FFFFFF" />
+      <circle cx="28" cy="48.9" r="1" fill="#EF4444" />
+    </svg>
+  ),
+
+  // ก่อกองทรายที่วัด
+  ({ size = 30, glow = 'rgba(251, 191, 36, 0.72)' }) => (
+    <svg width={size * 1.15} height={size * 1.05} viewBox="0 0 72 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <line x1="36" y1="6" x2="36" y2="18" stroke="#FEF3C7" strokeWidth="1.6" strokeLinecap="round" />
+      <polygon points="36,6 45,9.5 36,13" fill="#F43F5E" />
+      <line x1="23" y1="16" x2="23" y2="27" stroke="#FEF3C7" strokeWidth="1.4" strokeLinecap="round" />
+      <polygon points="23,16 30,19 23,22" fill="#38BDF8" />
+      <line x1="49" y1="16" x2="49" y2="27" stroke="#FEF3C7" strokeWidth="1.4" strokeLinecap="round" />
+      <polygon points="49,16 56,19 49,22" fill="#FACC15" />
+
+      <path d="M8 54 L23 26 L38 54 Z" fill="#EAB308" stroke="#FDE047" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M34 54 L49 26 L64 54 Z" fill="#CA8A04" stroke="#FACC15" strokeWidth="1.4" strokeLinejoin="round" />
+
+      <path d="M18 55 L36 17 L54 55 Z" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1.6" strokeLinejoin="round" />
+      <ellipse cx="36" cy="55" rx="28" ry="4" fill="#D97706" fillOpacity="0.85" />
+    </svg>
+  ),
+];
+
+// 5. เข้าพรรษา
+const KHAOPHANSA_SVG_ICONS = [
+  ({ size = 28, glow = 'rgba(251, 191, 36, 0.9)' }) => (
+    <svg width={size * 0.9} height={size * 1.25} viewBox="0 0 54 76" fill="none" style={{ filter: `drop-shadow(0 0 9px ${glow})` }}>
+      <path d="M27 7 C34 17 35 26 27 34 C19 26 20 17 27 7 Z" fill="#FACC15" stroke="#FEF08A" strokeWidth="1.8" />
+      <path d="M27 16 C30.5 21 30.5 26.5 27 31.5 C23.5 26.5 23.5 21 27 16 Z" fill="#FFFBEB" />
+      <rect x="21" y="34" width="12" height="32" rx="3" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.8" />
+    </svg>
+  ),
+
+  ({ size = 30, glow = 'rgba(244, 114, 182, 0.8)' }) => (
+    <svg width={size * 1.15} height={size * 0.95} viewBox="0 0 70 58" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M35 12 C42 22 43 36 35 44 C27 36 28 22 35 12 Z" fill="#F9A8D4" />
+      <path d="M35 20 C24 22 15 31 16 42 C24 44 31 43 35 44 Z" fill="#F472B6" />
+      <path d="M35 20 C46 22 55 31 54 42 C46 44 39 43 35 44 Z" fill="#F472B6" />
+      <path d="M12 44 H58 L50 50 H20 L12 44 Z" fill="#4ADE80" />
+    </svg>
+  ),
+
+  ({ size = 24, glow = 'rgba(253, 230, 138, 0.85)' }) => (
+    <svg width={size} height={size} viewBox="0 0 56 56" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M28 6 L32.5 22.5 L49 27 L32.5 31.5 L28 48 L23.5 31.5 L7 27 L23.5 22.5 Z" fill="#FDE68A" />
+    </svg>
+  ),
+
+  ({ size = 28, glow = 'rgba(250, 204, 21, 0.8)' }) => (
+    <svg width={size} height={size * 1.15} viewBox="0 0 58 68" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path
+        d="M29 8 C42 20 48 36 36 48 C32 52 29 52 29 52 C29 52 26 52 22 48 C10 36 16 20 29 8 Z"
+        fill="#FACC15"
+        stroke="#FEF08A"
+        strokeWidth="1.8"
+      />
+      <path d="M29 14 V60 M29 28 L37 22 M29 36 L21 30 M29 42 L37 36" stroke="#CA8A04" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  ),
+];
+
+// 6. วันแม่
+const MOTHERDAY_SVG_ICONS = [
+  ({ size = 28, glow = 'rgba(186, 230, 253, 0.9)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <ellipse cx="32" cy="15" rx="7" ry="10" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="1.5" />
+      <ellipse cx="47" cy="26" rx="10" ry="7" transform="rotate(15 47 26)" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="1.5" />
+      <ellipse cx="42" cy="45" rx="7" ry="10" transform="rotate(-25 42 45)" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="1.5" />
+      <ellipse cx="22" cy="45" rx="7" ry="10" transform="rotate(25 22 45)" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="1.5" />
+      <ellipse cx="17" cy="26" rx="10" ry="7" transform="rotate(-15 17 26)" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="1.5" />
+      <circle cx="32" cy="32" r="6" fill="#FDE047" />
+    </svg>
+  ),
+
+  ({ size = 28, glow = 'rgba(96, 165, 250, 0.85)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path
+        d="M32 54 C32 54 9 39 9 23 C9 15.5 14.8 10 21.5 10 C26.2 10 29.8 12.6 32 16.5 C34.2 12.6 37.8 10 42.5 10 C49.2 10 55 15.5 55 23 C55 39 32 54 32 54 Z"
+        fill="#60A5FA"
+      />
+    </svg>
+  ),
+
+  ({ size = 28, glow = 'rgba(147, 197, 253, 0.85)' }) => (
+    <svg width={size} height={size * 1.15} viewBox="0 0 60 70" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <circle cx="30" cy="28" r="14" stroke="#60A5FA" strokeWidth="4" fill="none" />
+      <circle cx="30" cy="14" r="4" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="1.2" />
+      <circle cx="42" cy="22" r="4" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="1.2" />
+      <circle cx="38" cy="38" r="4" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="1.2" />
+      <circle cx="22" cy="38" r="4" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="1.2" />
+      <circle cx="18" cy="22" r="4" fill="#FFFFFF" stroke="#93C5FD" strokeWidth="1.2" />
+      <path d="M25 42 L22 62 M35 42 L38 62" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  ),
+
+  ({ size = 26, glow = 'rgba(125, 211, 252, 0.85)' }) => (
+    <svg width={size} height={size} viewBox="0 0 60 60" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <circle cx="30" cy="15" r="9" fill="#BAE6FD" />
+      <circle cx="44" cy="25" r="9" fill="#93C5FD" />
+      <circle cx="39" cy="42" r="9" fill="#BAE6FD" />
+      <circle cx="21" cy="42" r="9" fill="#93C5FD" />
+      <circle cx="16" cy="25" r="9" fill="#BAE6FD" />
+      <circle cx="30" cy="30" r="6.5" fill="#FEF08A" />
+    </svg>
+  ),
+];
+
+// 7. ออกพรรษา
+const OKPHANSA_SVG_ICONS = [
+  ({ size = 28, glow = 'rgba(251, 146, 60, 0.9)' }) => (
+    <svg width={size} height={size * 1.25} viewBox="0 0 60 75" fill="none" style={{ filter: `drop-shadow(0 0 9px ${glow})` }}>
+      <path d="M18 10 H42 L53 38 C54 41 52 44 49 44 H11 C8 44 6 41 7 38 L18 10 Z" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1.8" />
+      <line x1="30" y1="10" x2="30" y2="44" stroke="#FDE68A" strokeWidth="1.4" opacity="0.75" />
+      <rect x="24" y="44" width="12" height="5" rx="1.5" fill="#B45309" />
+      <path d="M30 49 V64" stroke="#FBBF24" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="30" cy="66" r="3" fill="#FDE047" />
+    </svg>
+  ),
+
+  ({ size = 32, glow = 'rgba(251, 191, 36, 0.85)' }) => (
+    <svg width={size * 1.25} height={size * 0.95} viewBox="0 0 78 60" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M24 24 C27 18 28 13 24 8 C20 13 21 18 24 24 Z" fill="#FDE047" />
+      <path d="M39 22 C42.5 15 43.5 9 39 4 C34.5 9 35.5 15 39 22 Z" fill="#FACC15" />
+      <path d="M54 24 C57 18 58 13 54 8 C50 13 51 18 54 24 Z" fill="#FDE047" />
+      <path d="M12 34 H66 L58 46 H20 L12 34 Z" fill="#D97706" stroke="#FDE047" strokeWidth="1.8" />
+      <path d="M8 50 Q23 46 39 50 Q55 54 70 49" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+    </svg>
+  ),
+
+  ({ size = 26, glow = 'rgba(253, 224, 71, 0.9)' }) => (
+    <svg width={size * 0.85} height={size * 1.2} viewBox="0 0 50 70" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M25 8 C33 19 34 29 25 38 C16 29 17 19 25 8 Z" fill="#FBBF24" stroke="#FEF08A" strokeWidth="1.8" />
+      <path d="M25 18 C28.5 23.5 28.5 29.5 25 34.5 C21.5 29.5 21.5 23.5 25 18 Z" fill="#FFFBEB" />
+      <rect x="21" y="38" width="8" height="22" rx="2" fill="#FDE68A" stroke="#D97706" strokeWidth="1.5" />
+    </svg>
+  ),
+
+  ({ size = 24, glow = 'rgba(253, 224, 71, 0.85)' }) => (
+    <svg width={size} height={size} viewBox="0 0 56 56" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M28 5 C30 19.5 36.5 26 51 28 C36.5 30 30 36.5 28 51 C26 36.5 19.5 30 5 28 C19.5 26 26 19.5 28 5 Z" fill="#FDE047" />
+    </svg>
+  ),
+];
+
+// 8. วันพ่อ (หัวใจสีทอง)
+const FATHERDAY_SVG_ICONS = [
+  ({ size = 28, glow = 'rgba(250, 204, 21, 0.88)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path
+        d="M32 54 C32 54 9 39 9 23 C9 15.5 14.8 10 21.5 10 C26.2 10 29.8 12.6 32 16.5 C34.2 12.6 37.8 10 42.5 10 C49.2 10 55 15.5 55 23 C55 39 32 54 32 54 Z"
+        fill="#F59E0B"
+        stroke="#FEF08A"
+        strokeWidth="1.6"
+      />
+      <ellipse cx="21" cy="20" rx="4.5" ry="2.5" transform="rotate(-25 21 20)" fill="#FEF9C3" opacity="0.75" />
+    </svg>
+  ),
+];
+
+// ค่าเริ่มต้นสำหรับปีอื่นๆ ที่ยังไม่ได้ใส่ในตาราง
+const DEFAULT_FIXED_SEASONS = [
+  { season: 'newyear', start: '01-01', end: '01-05' },
+  { season: 'valentines', start: '02-13', end: '02-15' },
+  { season: 'songkran', start: '04-11', end: '04-17' },
+  { season: 'motherday', start: '08-11', end: '08-13' },
+  { season: 'halloween', start: '10-29', end: '11-01' },
+  { season: 'fatherday', start: '12-04', end: '12-06' },
+  { season: 'christmas', start: '12-18', end: '12-31' },
+];
+
+const formatMMDD = (dateObj) => {
+  const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const dd = String(dateObj.getDate()).padStart(2, '0');
+  return `${mm}-${dd}`;
+};
+
+const detectSeason = (dateObj = new Date()) => {
+  const year = dateObj.getFullYear();
+  const mmdd = formatMMDD(dateObj);
+  const schedule = SEASON_SCHEDULE_BY_YEAR[year] || DEFAULT_FIXED_SEASONS;
+
+  const matched = schedule.find(({ start, end }) => mmdd >= start && mmdd <= end);
+  return matched ? matched.season : null;
+};
+
+// กำหนดธีมของแต่ละเทศกาล
+const SEASON_CONFIG = {
+  newyear: {
+    direction: 'down',
+    count: 20,
+    svgIcons: NEWYEAR_SVG_ICONS,
+    glow: 'rgba(255, 215, 100, 0.85)',
+  },
+  cny: {
+    direction: 'up',
+    count: 18,
+    svgIcons: CNY_SVG_ICONS,
+    glow: 'rgba(255, 70, 50, 0.85)',
+  },
+  valentines: {
+    direction: 'up',
+    count: 18,
+    svgIcons: VALENTINES_SVG_ICONS,
+    glow: 'rgba(255, 105, 160, 0.85)',
+  },
+  songkran: {
+    direction: 'gentleDown',
+    count: 15,
+    svgIcons: SONGKRAN_SVG_ICONS,
+    glow: 'rgba(255, 255, 255, 0.35)',
+  },
+  khaophansa: {
+    direction: 'up',
+    count: 14,
+    svgIcons: KHAOPHANSA_SVG_ICONS,
+    glow: 'rgba(255, 195, 90, 0.85)',
+  },
+  motherday: {
+    direction: 'down',
+    count: 16,
+    svgIcons: MOTHERDAY_SVG_ICONS,
+    glow: 'rgba(130, 195, 255, 0.85)',
+  },
+  okphansa: {
+    direction: 'up',
+    count: 16,
+    svgIcons: OKPHANSA_SVG_ICONS,
+    glow: 'rgba(255, 175, 65, 0.85)',
+  },
+  fatherday: {
+    direction: 'down',
+    count: 16,
+    svgIcons: FATHERDAY_SVG_ICONS,
+    glow: 'rgba(250, 204, 21, 0.88)',
+  },
+  halloween: {
+    direction: 'down',
+    count: 18,
+    icons: ['🎃', '👻', '🦇', '🕸️'],
+    glow: 'rgba(255, 130, 40, 0.8)',
+  },
+  loykrathong: {
+    direction: 'up',
+    count: 16,
+    icons: ['🏮', '🪷', '🕯️', '🌕'],
+    glow: 'rgba(255, 170, 50, 0.85)',
+  },
+  christmas: {
+    direction: 'snow',
+    count: 24,
+    icons: ['❄️'],
+    glow: 'rgba(255, 255, 255, 0.85)',
+  },
+};
+
+const FestiveEffect = ({ overrideSeason = null }) => {
+  const [autoSeason, setAutoSeason] = useState(() => detectSeason());
+
+  useEffect(() => {
+    const update = () => setAutoSeason(detectSeason());
+    update();
+    const interval = setInterval(update, 3600000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const activeSeason = overrideSeason || autoSeason;
+  const config = activeSeason ? SEASON_CONFIG[activeSeason] : null;
+
+  const particles = useMemo(() => {
+    if (!config) return [];
+
+    const hasSvg = Array.isArray(config.svgIcons) && config.svgIcons.length > 0;
+
+    return Array.from({ length: config.count }, (_, i) => {
+      const icon = !hasSvg && config.icons ? config.icons[i % config.icons.length] : null;
+      const SvgComponent = hasSvg ? config.svgIcons[i % config.svgIcons.length] : null;
+      const isSnow = config.direction === 'snow';
+      const size = isSnow
+        ? Math.random() * 5 + 3
+        : config.direction === 'gentleDown'
+        ? Math.random() * 6 + 22
+        : Math.random() * 10 + 24;
+
+      return {
+        id: `${activeSeason}-${i}`,
+        icon,
+        SvgComponent,
+        isSnow,
+        pxSize: size,
+        style: {
+          left: `${Math.random() * 94 + 3}%`,
+          width: isSnow ? `${size}px` : 'auto',
+          height: isSnow ? `${size}px` : 'auto',
+          fontSize: isSnow || hasSvg ? undefined : `${size}px`,
+          animationDelay: `${Math.random() * 7}s`,
+          animationDuration: `${Math.random() * 6 + 7}s`,
+          opacity: 0,
+        },
+      };
+    });
+  }, [activeSeason, config]);
+
+  if (!activeSeason || !config) return null;
+
+  const animationName =
+    config.direction === 'up'
+      ? 'festiveFloatUp'
+      : config.direction === 'snow'
+      ? 'festiveSnowFall'
+      : config.direction === 'gentleDown'
+      ? 'festiveGentleFall'
+      : 'festiveFallDown';
+
+  return (
+    <div style={containerStyle}>
+      {particles.map((item) => {
+        const SvgComponent = item.SvgComponent;
+
+        return (
+          <div
+            key={item.id}
+            className={`festive-particle ${item.isSnow ? 'is-snow' : ''}`}
+            style={{
+              ...item.style,
+              animationName,
+              filter: SvgComponent ? undefined : `drop-shadow(0 0 8px ${config.glow})`,
+            }}
+          >
+            {SvgComponent ? (
+              <SvgComponent size={item.pxSize} glow={config.glow} />
+            ) : (
+              !item.isSnow && item.icon
+            )}
+          </div>
+        );
+      })}
+
+      <style>{`
+        .festive-particle {
+          position: absolute;
+          pointer-events: none;
+          animation-timing-function: ease-in-out;
+          animation-iteration-count: infinite;
+        }
+
+        .festive-particle:not(.is-snow) {
+          top: -40px;
+        }
+
+        .festive-particle.is-snow {
+          top: -12px;
+          background-color: #ffffff;
+          border-radius: 50%;
+          box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+          animation-timing-function: linear;
+        }
+
+        @keyframes festiveFallDown {
+          0% {
+            transform: translateY(0) translateX(0) rotate(0deg);
+            opacity: 0;
+          }
+          12%, 88% {
+            opacity: 0.92;
+          }
+          50% {
+            transform: translateY(52vh) translateX(-22px) rotate(160deg);
+          }
+          100% {
+            transform: translateY(108vh) translateX(24px) rotate(340deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes festiveGentleFall {
+          0% {
+            transform: translateY(0) translateX(0) rotate(-6deg);
+            opacity: 0;
+          }
+          12%, 88% {
+            opacity: 0.82;
+          }
+          50% {
+            transform: translateY(52vh) translateX(-18px) rotate(8deg);
+          }
+          100% {
+            transform: translateY(108vh) translateX(18px) rotate(-6deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes festiveSnowFall {
+          0% {
+            transform: translateY(0) translateX(0) rotate(0deg);
+            opacity: 0;
+          }
+          10%, 90% {
+            opacity: 0.85;
+          }
+          100% {
+            transform: translateY(105vh) translateX(80px) rotate(360deg);
+            opacity: 0;
+          }
+        }
+
+        @keyframes festiveFloatUp {
+          0% {
+            transform: translateY(108vh) translateX(0) scale(0.9);
+            opacity: 0;
+          }
+          15%, 85% {
+            opacity: 0.95;
+          }
+          50% {
+            transform: translateY(48vh) translateX(22px) scale(1);
+          }
+          100% {
+            transform: translateY(-12vh) translateX(-18px) scale(0.85);
+            opacity: 0;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+const containerStyle = {
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  width: '100vw',
+  height: '100vh',
+  pointerEvents: 'none',
+  zIndex: 9999,
+  overflow: 'hidden',
+};
+
+export default FestiveEffect;

@@ -23,7 +23,7 @@ import Apmt400 from "./pages/Apmt400";
 import Axmq140 from "./pages/Axmq140";
 import QRCodeBox from "./pages/QRCodeBox"; 
 import Manual from "./pages/manual";
-
+import FestiveEffect from './components/FestiveEffect';
 // ================== APP CONTENT ==================
 function AppContent() {
   const role = localStorage.getItem("role");
@@ -63,7 +63,9 @@ function AppContent() {
   };
 
   return (
+    
     <>
+    <FestiveEffect/>  {/*overrideSeason="christmas"*/ }
       {/* 🌟 ส่งตัวแปร theme และฟังก์ชัน toggleTheme ไปให้ Navbar */}
       {!hideNavbar && (
         <Navbar role={role} theme={theme} toggleTheme={toggleTheme} />
