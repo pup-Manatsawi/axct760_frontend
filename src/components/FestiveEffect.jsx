@@ -12,6 +12,7 @@ const SEASON_SCHEDULE_BY_YEAR = {
     { season: 'okphansa', start: '10-24', end: '10-28' },
     { season: 'halloween', start: '10-29', end: '11-01' },
     { season: 'loykrathong', start: '11-22', end: '11-26' },
+    { season: 'thaidress', start: '12-02', end: '12-02' },
     { season: 'fatherday', start: '12-04', end: '12-06' },
     { season: 'christmas', start: '12-18', end: '12-31' },
   ],
@@ -447,6 +448,50 @@ const detectSeason = (dateObj = new Date()) => {
   return matched ? matched.season : null;
 };
 
+// 9. วันชุดไทย (ผ้าไหม สไบ และลวดลายไทย)
+const THAIDRESS_SVG_ICONS = [
+  // ชุดไทยสไบพร้อมผ้าซิ่น
+  ({ size = 30, glow = 'rgba(251, 191, 36, 0.85)' }) => (
+    <svg width={size * 1.05} height={size * 1.2} viewBox="0 0 64 76" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M18 8 L32 17 L46 8 L55 20 L46 29 L43 25 V43 H21 V25 L18 29 L9 20 Z" fill="#9F1239" stroke="#FDE68A" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M18 8 Q30 28 43 8 L38 34 L29 39 L22 28 Z" fill="#F9A8D4" stroke="#FDE68A" strokeWidth="1.4" />
+      <path d="M21 43 H43 L49 69 H15 Z" fill="#B7791F" stroke="#FDE68A" strokeWidth="1.8" />
+      <path d="M20 49 H44 M18 57 H46 M17 64 H47" stroke="#FDE68A" strokeWidth="1.5" />
+      <path d="M25 45 L32 51 L39 45 M24 56 L32 62 L40 56" stroke="#FFF1C2" strokeWidth="1.2" fill="none" />
+      <circle cx="32" cy="25" r="2" fill="#FDE68A" />
+    </svg>
+  ),
+  // ผ้าไหมลายไทย
+  ({ size = 28, glow = 'rgba(251, 191, 36, 0.8)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M32 5 L39 17 L53 12 L48 27 L60 32 L48 39 L53 53 L39 48 L32 60 L25 48 L11 53 L16 39 L4 32 L16 25 L11 11 L25 17 Z" fill="#C0841A" stroke="#FDE68A" strokeWidth="1.8" />
+      <path d="M32 15 L37 27 L49 32 L37 37 L32 49 L27 37 L15 32 L27 27 Z" fill="#7F1D1D" stroke="#FDE68A" strokeWidth="1.4" />
+      <circle cx="32" cy="32" r="5" fill="#FDE68A" />
+    </svg>
+  ),
+  // ดอกมะลิ
+  ({ size = 26, glow = 'rgba(255, 255, 255, 0.9)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <g fill="#FFFEF7" stroke="#E5E7EB" strokeWidth="1.2">
+        <ellipse cx="32" cy="17" rx="7" ry="13" />
+        <ellipse cx="46" cy="27" rx="7" ry="13" transform="rotate(72 46 27)" />
+        <ellipse cx="41" cy="44" rx="7" ry="13" transform="rotate(144 41 44)" />
+        <ellipse cx="23" cy="44" rx="7" ry="13" transform="rotate(216 23 44)" />
+        <ellipse cx="18" cy="27" rx="7" ry="13" transform="rotate(288 18 27)" />
+      </g>
+      <circle cx="32" cy="32" r="6" fill="#FACC15" />
+    </svg>
+  ),
+  // ลายกนกสีทอง
+  ({ size = 28, glow = 'rgba(251, 191, 36, 0.85)' }) => (
+    <svg width={size} height={size * 1.15} viewBox="0 0 56 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M28 58 C8 48 10 30 28 7 C25 24 44 25 43 39 C42 49 35 56 28 58 Z" fill="#D97706" stroke="#FDE68A" strokeWidth="1.8" />
+      <path d="M28 52 C19 43 22 32 31 22 C29 35 39 36 35 46 C33 50 30 52 28 52 Z" fill="#FDE68A" />
+      <path d="M28 58 V34" stroke="#FFF7D6" strokeWidth="1.5" />
+    </svg>
+  ),
+];
+
 // กำหนดธีมของแต่ละเทศกาล
 const SEASON_CONFIG = {
   newyear: {
@@ -490,6 +535,12 @@ const SEASON_CONFIG = {
     count: 16,
     svgIcons: OKPHANSA_SVG_ICONS,
     glow: 'rgba(255, 175, 65, 0.85)',
+  },
+  thaidress: {
+    direction: 'down',
+    count: 18,
+    svgIcons: THAIDRESS_SVG_ICONS,
+    glow: 'rgba(251, 191, 36, 0.85)',
   },
   fatherday: {
     direction: 'down',

@@ -65,7 +65,7 @@ function AppContent() {
   return (
     
     <>
-    <FestiveEffect/>  {/*overrideSeason="christmas"*/ }
+    <FestiveEffect/>  {/*overrideSeason="thaidress"*/ }
       {/* 🌟 ส่งตัวแปร theme และฟังก์ชัน toggleTheme ไปให้ Navbar */}
       {!hideNavbar && (
         <Navbar role={role} theme={theme} toggleTheme={toggleTheme} />
