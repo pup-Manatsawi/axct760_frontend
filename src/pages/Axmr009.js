@@ -2,6 +2,99 @@ import { useEffect, useState, useMemo } from 'react';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 
+const headers = [
+  'Shipping Notice No.',
+  'Shipping Notice Date',
+  'Estimated Shipping Date',
+  'Customer No.',
+  'Ordering Customer (Abbrev.)',
+  'Delivery Address',
+  'Customer Item Name',
+  'Order No.',
+  'QTY',
+  'Unit',
+  'Unit Price',
+  'Customer PO No.',
+  'LOT',
+  'Customer Item No./Spec',
+  'Collection Term',
+  'Collection Desc',
+  'Name',
+  'Shipping Order',
+  'Debit Date',
+  'Status',
+  'Salesperson',
+  'Department Name',
+  'Item Code',
+  'Item Name',
+  'Shipping Notice Applied Quantity',
+  'Actual Shipping Notice Quantity',
+  'Brief Description',
+  'Shipping Order',
+  'Invoice No.',
+  'Doc Date',
+  'Invoice Date',
+  'Trade Term',
+  'Trade Desc'
+];
+
+const mapRow = (row) => [
+  row.XMDGDOCNO,
+  row.XMDGDOCDT,
+  row.XMDG028,
+  row.XMDG005,
+  row.PMAAL004,
+  row.XMDG017,
+  row.PMAO009,
+  row.XMDH001,
+  row.CALC_QTY !== null && row.CALC_QTY !== undefined ? Number(row.CALC_QTY) : '',
+  row.UNIT,
+  row.XMDH023 !== null && row.XMDH023 !== undefined ? Number(row.XMDH023) : '',
+  row.XMDA033,
+  row.XMDH006_LAST6,
+  row.PMAO010,
+  row.XMDG008,
+  row.OOIBL004,
+  row.OOFA011,
+  row.XMDKDOCNO,
+  row.XMDK001,
+  row.STATUS_DESC,
+  row.XMDG002,
+  row.OOEFL003,
+  row.XMDH006,
+  row.IMAAL003,
+  row.XMDH016 !== null && row.XMDH016 !== undefined ? Number(row.XMDH016) : '',
+  row.XMDH017 !== null && row.XMDH017 !== undefined ? Number(row.XMDH017) : '',
+  row.OOFB011,
+  row.ISAG002_LIST,
+  row.ISAF011_LIST,
+  row.ISAFDOCDT_LIST,
+  row.ISAF014_LIST,
+  row.XMDG009,
+  row.OOCQL004
+];
+
+// ฟังก์ชันช่วยแปลงข้อความวันที่เป็น Timestamp เพื่อเปรียบเทียบลำดับเวลาได้ถูกต้อง
+const parseComparableDate = (val) => {
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+
+  // รูปแบบ YYYY-MM-DD หรือ YYYY/MM/DD
+  if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(trimmed)) {
+    const t = Date.parse(trimmed);
+    return Number.isNaN(t) ? null : t;
+  }
+
+  // รูปแบบ DD/MM/YYYY
+  const dmyMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (dmyMatch) {
+    const [, dd, mm, yyyy] = dmyMatch;
+    return new Date(Number(yyyy), Number(mm) - 1, Number(dd)).getTime();
+  }
+
+  return null;
+};
+
 function Axmr009() {
   const now = new Date();
 
@@ -19,6 +112,9 @@ function Axmr009() {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage] = useState(100);
 
+  // 🔹 State สำหรับการเรียงลำดับคอลัมน์ (Sorting)
+  const [sortConfig, setSortConfig] = useState({ colIndex: null, direction: 'asc' });
+
   const handleStartChange = (value) => {
     setStartDate(value);
     if (endDate && value > endDate) {
@@ -34,82 +130,24 @@ function Axmr009() {
     }
   };
 
+  // 🔹 ฟังก์ชันเมื่อคลิกหัวคอลัมน์ (asc -> desc -> คืนค่าเริ่มต้น)
+  const handleSort = (colIndex) => {
+    setSortConfig((prev) => {
+      if (prev.colIndex === colIndex) {
+        if (prev.direction === 'asc') {
+          return { colIndex, direction: 'desc' };
+        }
+        return { colIndex: null, direction: 'asc' };
+      }
+      return { colIndex, direction: 'asc' };
+    });
+    setCurrentPage(1);
+  };
+
   // เมื่อเปลี่ยน Filter ให้รีเซ็ตกลับไปหน้า 1 เสมอ
   useEffect(() => {
     setCurrentPage(1);
   }, [startDate, endDate, salesType]);
-
-  const headers = [
-    'Shipping Notice No.',
-    'Shipping Notice Date',
-    'Estimated Shipping Date',
-    'Customer No.',
-    'Ordering Customer (Abbrev.)',
-    'Delivery Address',
-    'Customer Item Name',
-    'Order No.',
-    'QTY',
-    'Unit',
-    'Unit Price',
-    'Customer PO No.',
-    'LOT',
-    'Customer Item No./Spec',
-    'Collection Term',
-    'Collection Desc',
-    'Name',
-    'Shipping Order',
-    'Debit Date',
-    'Status',
-    'Salesperson',
-    'Department Name',
-    'Item Code',
-    'Item Name',
-    'Shipping Notice Applied Quantity',
-    'Actual Shipping Notice Quantity',
-    'Brief Description',
-    'Shipping Order',
-    'Invoice No.',
-    'Doc Date',
-    'Invoice Date',
-    'Trade Term',
-    'Trade Desc'
-  ];
-
-  const mapRow = (row) => [
-    row.XMDGDOCNO,
-    row.XMDGDOCDT,
-    row.XMDG028,
-    row.XMDG005,
-    row.PMAAL004,
-    row.XMDG017,
-    row.PMAO009,
-    row.XMDH001,
-    row.CALC_QTY !== null && row.CALC_QTY !== undefined ? Number(row.CALC_QTY) : '',
-    row.UNIT,
-    row.XMDH023 !== null && row.XMDH023 !== undefined ? Number(row.XMDH023) : '',
-    row.XMDA033,
-    row.XMDH006_LAST6,
-    row.PMAO010,
-    row.XMDG008,
-    row.OOIBL004,
-    row.OOFA011,
-    row.XMDKDOCNO,
-    row.XMDK001,
-    row.STATUS_DESC,
-    row.XMDG002,
-    row.OOEFL003,
-    row.XMDH006,
-    row.IMAAL003,
-    row.XMDH016 !== null && row.XMDH016 !== undefined ? Number(row.XMDH016) : '',
-    row.XMDH017 !== null && row.XMDH017 !== undefined ? Number(row.XMDH017) : '',
-    row.OOFB011,
-    row.ISAG002_LIST,
-    row.ISAF011_LIST,
-    row.ISAFDOCDT_LIST,
-    row.ISAF014_LIST,
-    row.XMDG009,
-    row.OOCQL004
-  ];
 
   useEffect(() => {
     setLoading(true);
@@ -138,13 +176,61 @@ function Axmr009() {
       .finally(() => setLoading(false));
   }, [startDate, endDate, salesType]);
 
+  // 🌟 เรียงลำดับข้อมูลทั้งหมดก่อนนำไปแบ่งหน้า
+  const sortedData = useMemo(() => {
+    if (!Array.isArray(data)) return [];
+    if (sortConfig.colIndex === null) return data;
+
+    const { colIndex, direction } = sortConfig;
+    const multiplier = direction === 'asc' ? 1 : -1;
+
+    return data
+      .map((row, index) => ({
+        row,
+        val: mapRow(row)[colIndex],
+        index
+      }))
+      .sort((a, b) => {
+        const valA = a.val;
+        const valB = b.val;
+
+        const isEmptyA = valA === null || valA === undefined || valA === '';
+        const isEmptyB = valB === null || valB === undefined || valB === '';
+
+        // ดันค่าว่างไปไว้ท้ายตารางเสมอ
+        if (isEmptyA && isEmptyB) return a.index - b.index;
+        if (isEmptyA) return 1;
+        if (isEmptyB) return -1;
+
+        // 1. เปรียบเทียบตัวเลข
+        if (typeof valA === 'number' && typeof valB === 'number') {
+          return valA !== valB ? (valA - valB) * multiplier : a.index - b.index;
+        }
+
+        // 2. เปรียบเทียบวันที่
+        const dateA = parseComparableDate(valA);
+        const dateB = parseComparableDate(valB);
+        if (dateA !== null && dateB !== null) {
+          return dateA !== dateB ? (dateA - dateB) * multiplier : a.index - b.index;
+        }
+
+        // 3. เปรียบเทียบข้อความและเลขเอกสาร
+        const cmp = String(valA).localeCompare(String(valB), undefined, {
+          numeric: true,
+          sensitivity: 'base'
+        });
+        return cmp !== 0 ? cmp * multiplier : a.index - b.index;
+      })
+      .map((item) => item.row);
+  }, [data, sortConfig]);
+
   const indexOfLastRow = currentPage * rowsPerPage;
   const indexOfFirstRow = indexOfLastRow - rowsPerPage;
   const currentRows = useMemo(() => {
-    return Array.isArray(data) ? data.slice(indexOfFirstRow, indexOfLastRow) : [];
-  }, [data, indexOfFirstRow, indexOfLastRow]);
+    return sortedData.slice(indexOfFirstRow, indexOfLastRow);
+  }, [sortedData, indexOfFirstRow, indexOfLastRow]);
 
-  const totalPages = Math.ceil((data?.length || 0) / rowsPerPage);
+  const totalPages = Math.ceil((sortedData.length || 0) / rowsPerPage);
 
   // 🌟 คำนวณผลรวม QTY ทั้งหมด (Grand Total)
   const totalAllQty = useMemo(() => {
@@ -169,13 +255,13 @@ function Axmr009() {
     return (totalAmount / totalQty) / 1000;
   }, [data]);
 
-  // 🌟 ฟังก์ชันดาวน์โหลด Excel พร้อมจัดตารางสวยงามอัตโนมัติ
+  // 🌟 ฟังก์ชันดาวน์โหลด Excel พร้อมจัดตารางสวยงามอัตโนมัติ (อิงตามลำดับที่เรียงไว้)
   const exportToExcel = () => {
-    if (!Array.isArray(data) || data.length === 0) {
+    if (!Array.isArray(sortedData) || sortedData.length === 0) {
       return alert('ไม่มีข้อมูลให้ดาวน์โหลด');
     }
 
-    const mappedRows = data.map(mapRow);
+    const mappedRows = sortedData.map(mapRow);
 
     // 1. แถว SUM (มี Date Printed อยู่ฝั่งซ้าย + SUM และผลรวม QTY อยู่ตรงช่อง)
     const excelSumRow = Array(headers.length).fill('');
@@ -204,8 +290,8 @@ function Axmr009() {
     const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
 
     // ✨ 1. ตั้งค่า AutoFilter ที่แถวหัวตาราง (Row 4 -> index 3)
-    const lastColLetter = XLSX.utils.encode_col(headers.length - 1);
-    worksheet['!autofilter'] = { ref: `A4:${lastColLetter}${4 + mappedRows.length}` };
+   // const lastColLetter = XLSX.utils.encode_col(headers.length - 1);
+    //worksheet['!autofilter'] = { ref: `A4:${lastColLetter}${4 + mappedRows.length}` };
 
     // ✨ 2. รวมเซลล์ (Merge Cells) สำหรับชื่อบริษัทและชื่อรายงานด้านบนให้สวยงาม
     worksheet['!merges'] = [
@@ -288,25 +374,25 @@ function Axmr009() {
       padding: '32px 24px',
       maxWidth: '1940px',
       margin: '0 auto',
-      backgroundColor: 'var(--bg-color)', 
-      color: 'var(--text-color)',         
+      backgroundColor: 'var(--bg-color)',
+      color: 'var(--text-color)',
       minHeight: '100vh',
       boxSizing: 'border-box',
       transition: 'background-color 0.15s ease, color 0.15s ease'
     }}>
       {/* Header Section */}
-      <div style={{ 
-        marginBottom: '28px', 
-        display: 'flex', 
-        alignItems: 'center', 
+      <div style={{
+        marginBottom: '28px',
+        display: 'flex',
+        alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '16px',
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         padding: '24px 32px',
         borderRadius: '16px',
         boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
-        border: '1px solid var(--border-color)', 
+        border: '1px solid var(--border-color)',
         transition: 'background-color 0.15s ease, border-color 0.15s ease'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -332,13 +418,13 @@ function Axmr009() {
             <h2 style={{
               fontSize: '22px',
               fontWeight: '700',
-              color: 'var(--text-color)', 
+              color: 'var(--text-color)',
               margin: '0 0 4px 0',
               letterSpacing: '-0.3px'
             }}>
               AXMR009 REPORT
-            </h2> 
-            <p style={{ color: 'var(--text-color)', opacity: 0.7, fontSize: '13px', margin: 0, fontWeight: '400' }}> 
+            </h2>
+            <p style={{ color: 'var(--text-color)', opacity: 0.7, fontSize: '13px', margin: 0, fontWeight: '400' }}>
               ระบบรายงานใบส่งสินค้า / Shipping Notice Details
             </p>
           </div>
@@ -347,20 +433,20 @@ function Axmr009() {
         <div style={{
           fontSize: '13px',
           color: 'var(--text-color)',
-          backgroundColor: 'var(--bg-color)', 
+          backgroundColor: 'var(--bg-color)',
           padding: '8px 16px',
           borderRadius: '20px',
           fontWeight: '500',
-          border: '1px solid var(--border-color)', 
+          border: '1px solid var(--border-color)',
           transition: 'background-color 0.15s ease, border-color 0.15s ease'
         }}>
-          รายการทั้งหมด: <strong style={{ color: 'var(--text-color)' }}>{data.length}</strong> รายการ 
+          รายการทั้งหมด: <strong style={{ color: 'var(--text-color)' }}>{data.length}</strong> รายการ
         </div>
       </div>
 
       {/* Filter Card */}
       <div style={{
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         padding: '24px',
         borderRadius: '16px',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)',
@@ -369,11 +455,11 @@ function Axmr009() {
         alignItems: 'flex-end',
         gap: '20px',
         marginBottom: '24px',
-        border: '1px solid var(--border-color)', 
+        border: '1px solid var(--border-color)',
         transition: 'background-color 0.15s ease, border-color 0.15s ease'
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>Start Date</label> 
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>Start Date</label>
           <input
             type="date"
             value={startDate}
@@ -381,11 +467,11 @@ function Axmr009() {
             style={{
               padding: '10px 14px',
               borderRadius: '8px',
-              border: '1px solid var(--border-color)', 
+              border: '1px solid var(--border-color)',
               fontSize: '14px',
               outline: 'none',
-              backgroundColor: 'var(--bg-color)', 
-              color: 'var(--text-color)',         
+              backgroundColor: 'var(--bg-color)',
+              color: 'var(--text-color)',
               fontWeight: '500',
               transition: 'all 0.2s ease'
             }}
@@ -393,7 +479,7 @@ function Axmr009() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>End Date</label> 
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>End Date</label>
           <input
             type="date"
             value={endDate}
@@ -401,11 +487,11 @@ function Axmr009() {
             style={{
               padding: '10px 14px',
               borderRadius: '8px',
-              border: '1px solid var(--border-color)', 
+              border: '1px solid var(--border-color)',
               fontSize: '14px',
               outline: 'none',
-              backgroundColor: 'var(--bg-color)', 
-              color: 'var(--text-color)',         
+              backgroundColor: 'var(--bg-color)',
+              color: 'var(--text-color)',
               fontWeight: '500',
               transition: 'all 0.2s ease'
             }}
@@ -413,19 +499,19 @@ function Axmr009() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>Sales Type</label> 
-          <select 
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>Sales Type</label>
+          <select
             name="salesType"
             value={salesType}
             onChange={(e) => setSalesType(e.target.value)}
             style={{
               padding: '10px 14px',
               borderRadius: '8px',
-              border: '1px solid var(--border-color)', 
+              border: '1px solid var(--border-color)',
               fontSize: '14px',
               outline: 'none',
-              backgroundColor: 'var(--bg-color)',      
-              color: 'var(--text-color)',              
+              backgroundColor: 'var(--bg-color)',
+              color: 'var(--text-color)',
               fontWeight: '500',
               transition: 'all 0.2s ease'
             }}
@@ -465,15 +551,15 @@ function Axmr009() {
             onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.97)'}
             onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
           >
-            <svg 
-              xmlns="http://www.w3.org/2000/svg" 
-              width="18" 
-              height="18" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2.2" 
-              strokeLinecap="round" 
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
               strokeLinejoin="round"
             >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -487,10 +573,10 @@ function Axmr009() {
 
       {/* Content Section */}
       <div style={{
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         borderRadius: '16px',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)',
-        border: '1px solid var(--border-color)', 
+        border: '1px solid var(--border-color)',
         overflow: 'hidden',
         transition: 'background-color 0.15s ease, border-color 0.15s ease'
       }}>
@@ -499,7 +585,7 @@ function Axmr009() {
             <div style={{
               width: '40px',
               height: '40px',
-              border: '3px solid var(--border-color)', 
+              border: '3px solid var(--border-color)',
               borderTop: '3px solid #2563eb',
               borderRadius: '50%',
               animation: 'spin 0.8s linear infinite'
@@ -511,8 +597,8 @@ function Axmr009() {
               }
             `}</style>
             <div>
-              <p style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '600', color: 'var(--text-color)' }}>กำลังโหลดข้อมูล...</p> 
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>正在載入資料，請稍候...</p> 
+              <p style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '600', color: 'var(--text-color)' }}>กำลังโหลดข้อมูล...</p>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>正在載入資料，請稍候...</p>
             </div>
           </div>
         ) : !Array.isArray(data) || data.length === 0 ? (
@@ -521,11 +607,11 @@ function Axmr009() {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              backgroundColor: 'var(--bg-color)', 
+              backgroundColor: 'var(--bg-color)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--text-color)', 
+              color: 'var(--text-color)',
               opacity: 0.8,
               marginBottom: '4px'
             }}>
@@ -536,8 +622,8 @@ function Axmr009() {
               </svg>
             </div>
             <div>
-              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '600', color: 'var(--text-color)' }}>ไม่พบข้อมูล กรุณาตรวจสอบเดือนและปีอีกครั้ง</h4> 
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>未找到資料，請再次檢查月份和年份。</p> 
+              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '600', color: 'var(--text-color)' }}>ไม่พบข้อมูล กรุณาตรวจสอบเดือนและปีอีกครั้ง</h4>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>未找到資料，請再次檢查月份和年份。</p>
             </div>
           </div>
         ) : (
@@ -549,29 +635,50 @@ function Axmr009() {
             }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800, textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-color)' }}> 
-                    {headers.map((h, i) => (
-                      <th
-                        key={i}
-                        style={{
-                          position: 'sticky',
-                          top: 0,
-                          backgroundColor: 'var(--bg-color)', 
-                          color: 'var(--text-color)',         
-                          borderBottom: '2px solid var(--border-color)', 
-                          borderRight: '1px solid var(--border-color)',  
-                          padding: '14px 16px',
-                          fontSize: '12px',
-                          fontWeight: '700',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.5px',
-                          whiteSpace: 'nowrap',
-                          zIndex: 2
-                        }}
-                      >
-                        {h}
-                      </th>
-                    ))}
+                  <tr style={{ backgroundColor: 'var(--bg-color)' }}>
+                    {headers.map((h, i) => {
+                      const isSorted = sortConfig.colIndex === i;
+
+                      return (
+                        <th
+                          key={i}
+                          onClick={() => handleSort(i)}
+                          title="คลิกเพื่อเรียงลำดับข้อมูล"
+                          style={{
+                            position: 'sticky',
+                            top: 0,
+                            backgroundColor: 'var(--bg-color)',
+                            backgroundImage: isSorted
+                              ? 'linear-gradient(rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.12))'
+                              : 'none',
+                            color: isSorted ? '#059669' : 'var(--text-color)',
+                            borderBottom: isSorted ? '2px solid #10b981' : '2px solid var(--border-color)',
+                            borderRight: '1px solid var(--border-color)',
+                            padding: '14px 16px',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.5px',
+                            whiteSpace: 'nowrap',
+                            zIndex: 2,
+                            cursor: 'pointer',
+                            userSelect: 'none',
+                            transition: 'background-color 0.15s ease, color 0.15s ease'
+                          }}
+                        >
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <span>{h}</span>
+                            <span style={{
+                              fontSize: '11px',
+                              opacity: isSorted ? 1 : 0.35,
+                              color: isSorted ? '#059669' : 'var(--text-color)'
+                            }}>
+                              {isSorted ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '⇅'}
+                            </span>
+                          </div>
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody>
@@ -580,7 +687,7 @@ function Axmr009() {
 
                     return (
                       <tr
-                        key={row.XMDGDOCNO ? `${row.XMDGDOCNO}_${idx}` : idx}
+                        key={row.XMDGDOCNO ? `${row.XMDGDOCNO}_${row.XMDH001 || ''}_${idx}` : idx}
                         style={{
                           backgroundColor: rowBgColor,
                           transition: 'background-color 0.15s ease'
@@ -621,15 +728,15 @@ function Axmr009() {
                   })}
                 </tbody>
 
-                                  {/* 🌟 Footer ดีไซน์ทึบ 100% (Solid Colors) ปิดรูโหว่และแก้ปัญหามองทะลุด้านหลังหายขาด */}
+                {/* 🌟 Footer ดีไซน์ทึบ 100% (Solid Colors) */}
                 <tfoot>
-                  {/* แถวที่ 1: SUM QTY (ลอยประทับอยู่เหนือแถว AVG พอดีเป๊ะ) */}
+                  {/* แถวที่ 1: SUM QTY */}
                   <tr style={{ backgroundColor: 'var(--bg-color)' }}>
                     <td colSpan={8} style={{
                       position: 'sticky',
-                      bottom: '41px', // ตรึงให้อยู่เหนือความสูงของแถว AVG ด้านล่างพอดี
+                      bottom: '41px',
                       zIndex: 11,
-                      backgroundColor: 'var(--bg-color)', // 🌟 ปรับเป็นสีทึบ Slate 50
+                      backgroundColor: 'var(--bg-color)',
                       padding: '10px 16px',
                       textAlign: 'right',
                       borderTop: '2px solid #10b981',
@@ -646,24 +753,22 @@ function Axmr009() {
                         fontWeight: '700',
                         letterSpacing: '0.4px',
                         color: '#047857',
-                        backgroundColor: 'var(--bg-color)', // 🌟 ปรับพื้นหลังป้ายกำกับเป็นสีเขียวทึบ
+                        backgroundColor: 'var(--bg-color)',
                         border: '1px solid #10b981'
                       }}>
                         <span>∑</span> SUM QTY :
                       </span>
                     </td>
-                                        <td style={{
+                    <td style={{
                       position: 'sticky',
                       bottom: '41px',
                       zIndex: 11,
-                      /* 🌟 ซ้อนเลเยอร์สีเขียวโปร่งแสง 8% เรียบเสมอกัน ทับบนสีพื้นหลังระบบ */
                       backgroundImage: 'linear-gradient(rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.08))',
-                      backgroundColor: 'var(--bg-color)', 
-                      
+                      backgroundColor: 'var(--bg-color)',
                       padding: '10px 16px',
                       fontSize: '14px',
                       fontWeight: '800',
-                      color: '#0f9d58', // สีฟอนต์เขียวเข้มทึบ
+                      color: '#0f9d58',
                       textAlign: 'right',
                       whiteSpace: 'nowrap',
                       fontVariantNumeric: 'tabular-nums',
@@ -672,26 +777,24 @@ function Axmr009() {
                     }}>
                       {totalAllQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
-
-
                     <td colSpan={headers.length - 9} style={{
                       position: 'sticky',
                       bottom: '41px',
                       zIndex: 11,
                       padding: '10px 16px',
                       borderTop: '2px solid var(--border-color)',
-                      backgroundColor: 'var(--bg-color)', // 🌟 ฝั่งขวาที่เหลือถมสีทึบเพื่อบล็อคตารางเลื่อนทะลุ
+                      backgroundColor: 'var(--bg-color)',
                       borderRight: '1px solid var(--border-color)'
                     }}></td>
                   </tr>
 
-                  {/* แถวที่ 2: AVG (ลอยชิดติดขอบล่างสุด bottom: 0) */}
+                  {/* แถวที่ 2: AVG */}
                   <tr style={{ backgroundColor: 'var(--bg-color)' }}>
                     <td colSpan={8} style={{
                       position: 'sticky',
                       bottom: 0,
                       zIndex: 11,
-                      backgroundColor: 'var(--bg-color)', // 🌟 ปรับเป็นสีทึบ Slate 50
+                      backgroundColor: 'var(--bg-color)',
                       padding: '10px 16px',
                       textAlign: 'right',
                       borderTop: '1px dashed var(--border-color)',
@@ -708,7 +811,7 @@ function Axmr009() {
                         fontWeight: '700',
                         letterSpacing: '0.4px',
                         color: '#1d4ed8',
-                        backgroundColor: 'var(--bg-color)', // 🌟 ปรับพื้นหลังป้ายกำกับเป็นสีฟ้าทึบ
+                        backgroundColor: 'var(--bg-color)',
                         border: '1px solid #2563eb'
                       }}>
                         <span>Ø</span> AVG :
@@ -718,14 +821,12 @@ function Axmr009() {
                       position: 'sticky',
                       bottom: 0,
                       zIndex: 11,
-                      /* 🌟 ซ้อนเลเยอร์สีฟ้าโปร่งแสง 8% เรียบเสมอกัน ทับบนสีพื้นหลังระบบ */
                       backgroundImage: 'linear-gradient(rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.08))',
-                      backgroundColor: 'var(--bg-color)', 
-                      
+                      backgroundColor: 'var(--bg-color)',
                       padding: '10px 16px',
                       fontSize: '14px',
                       fontWeight: '800',
-                      color: '#1a73e8', // สีฟอนต์น้ำเงินทึบ
+                      color: '#1a73e8',
                       textAlign: 'right',
                       whiteSpace: 'nowrap',
                       fontVariantNumeric: 'tabular-nums',
@@ -734,21 +835,17 @@ function Axmr009() {
                     }}>
                       {weightedAvgPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
-
-
                     <td colSpan={headers.length - 9} style={{
                       position: 'sticky',
                       bottom: 0,
                       zIndex: 11,
                       padding: '10px 16px',
                       borderTop: '1px solid var(--border-color)',
-                      backgroundColor: 'var(--bg-color)', // 🌟 ฝั่งขวาถมสีทึบบล็อคตัวอักษรทะลุ
+                      backgroundColor: 'var(--bg-color)',
                       borderRight: '1px solid var(--border-color)'
                     }}></td>
                   </tr>
                 </tfoot>
-
-
               </table>
             </div>
 
@@ -759,13 +856,13 @@ function Axmr009() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '16px 24px',
-                borderTop: '1px solid var(--border-color)', 
-                backgroundColor: 'var(--card-bg)',         
+                borderTop: '1px solid var(--border-color)',
+                backgroundColor: 'var(--card-bg)',
                 flexWrap: 'wrap',
                 gap: '12px',
                 transition: 'background-color 0.15s ease, border-color 0.15s ease'
               }}>
-                <div style={{ fontSize: '13px', color: 'var(--text-color)', opacity: 0.8 }}> 
+                <div style={{ fontSize: '13px', color: 'var(--text-color)', opacity: 0.8 }}>
                   Page <strong style={{ color: 'var(--text-color)' }}>{currentPage}</strong> of <strong style={{ color: 'var(--text-color)' }}>{totalPages}</strong> (Showing {rowsPerPage} rows per page)
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -775,7 +872,7 @@ function Axmr009() {
                     style={{
                       padding: '8px 16px',
                       borderRadius: '8px',
-                      border: '1px solid var(--border-color)', 
+                      border: '1px solid var(--border-color)',
                       backgroundColor: currentPage === 1 ? 'var(--bg-color)' : 'var(--card-bg)',
                       color: currentPage === 1 ? 'var(--border-color)' : 'var(--text-color)',
                       fontSize: '13px',
@@ -792,7 +889,7 @@ function Axmr009() {
                     style={{
                       padding: '8px 16px',
                       borderRadius: '8px',
-                      border: '1px solid var(--border-color)', 
+                      border: '1px solid var(--border-color)',
                       backgroundColor: currentPage === totalPages ? 'var(--bg-color)' : 'var(--card-bg)',
                       color: currentPage === totalPages ? 'var(--border-color)' : 'var(--text-color)',
                       fontSize: '13px',

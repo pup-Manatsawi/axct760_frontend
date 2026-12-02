@@ -7,8 +7,10 @@ const SEASON_SCHEDULE_BY_YEAR = {
     { season: 'valentines', start: '02-13', end: '02-15' },
     { season: 'cny', start: '02-16', end: '02-22' },
     { season: 'songkran', start: '04-11', end: '04-17' },
+    { season: 'dragonboat', start: '06-19', end: '06-19' },
     { season: 'khaophansa', start: '07-28', end: '08-02' },
     { season: 'motherday', start: '08-11', end: '08-13' },
+    { season: 'midautumn', start: '09-25', end: '09-25' },
     { season: 'okphansa', start: '10-24', end: '10-28' },
     { season: 'halloween', start: '10-29', end: '11-01' },
     { season: 'loykrathong', start: '11-22', end: '11-26' },
@@ -21,8 +23,10 @@ const SEASON_SCHEDULE_BY_YEAR = {
     { season: 'cny', start: '02-05', end: '02-11' },
     { season: 'valentines', start: '02-13', end: '02-15' },
     { season: 'songkran', start: '04-11', end: '04-17' },
+    { season: 'dragonboat', start: '06-09', end: '06-09' },
     { season: 'khaophansa', start: '07-18', end: '07-22' },
     { season: 'motherday', start: '08-11', end: '08-13' },
+    { season: 'midautumn', start: '09-15', end: '09-15' },
     { season: 'okphansa', start: '10-14', end: '10-18' },
     { season: 'halloween', start: '10-29', end: '11-01' },
     { season: 'loykrathong', start: '11-11', end: '11-15' },
@@ -492,6 +496,157 @@ const THAIDRESS_SVG_ICONS = [
   ),
 ];
 
+// 10. วันไหว้บ๊ะจ่าง (端午節)
+const DRAGONBOAT_SVG_ICONS = [
+  // บะจ่าง (Zongzi) - ทรงพีระมิดใบไผ่ซ้อนชั้น พร้อมเชือกมัดและปมเชือกด้านบน
+  ({ size = 30, glow = 'rgba(74, 222, 128, 0.85)' }) => (
+    <svg width={size * 1.15} height={size} viewBox="0 0 72 60" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      {/* ห่วงเชือกมัดด้านบน */}
+      <path d="M35 12 C28 3, 21 7, 29 14 M37 12 C44 3, 51 7, 43 14" stroke="#FEF08A" strokeWidth="2.2" strokeLinecap="round" />
+      
+      {/* ใบไผ่ซีกซ้าย (สีเขียวเข้มสร้างมิติความลึก) */}
+      <path d="M36 13 L11 40 Q9 43, 13 45 L36 53 Z" fill="#3F6212" stroke="#BEF264" strokeWidth="1.8" strokeLinejoin="round" />
+      
+      {/* ใบไผ่ซีกขวา (สีเขียวสว่างรับแสง) */}
+      <path d="M36 13 L61 40 Q63 43, 59 45 L36 53 Z" fill="#65A30D" stroke="#D9F99D" strokeWidth="1.8" strokeLinejoin="round" />
+      
+      {/* เส้นริ้วใบไผ่ */}
+      <path d="M27 25 L16 38 M31 32 L21 44 M45 25 L56 38 M41 32 L51 44" stroke="#A3E635" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+      
+      {/* เชือกมัดบะจ่างไขว้รัดตัวขนม */}
+      <path d="M22 29 Q36 36 50 29 M16 37 Q36 46 56 37 M36 13 V53" stroke="#FEF08A" strokeWidth="2.4" strokeLinecap="round" />
+      
+      {/* ปมเชือกตรงกลาง */}
+      <circle cx="36" cy="34" r="3" fill="#F59E0B" stroke="#FEF9C3" strokeWidth="1.5" />
+    </svg>
+  ),
+
+  // ใบไผ่ (Bamboo Leaves) - กิ่งไผ่โค้งอ่อนช้อย พร้อมใบเรียวแหลมซ้อนมิติ
+  ({ size = 28, glow = 'rgba(134, 239, 172, 0.85)' }) => (
+    <svg width={size} height={size * 1.2} viewBox="0 0 60 72" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      {/* กิ่งไผ่หลักและกิ่งแขนง */}
+      <path d="M10 64 Q26 42 48 12" stroke="#84CC16" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M23 47 Q17 41 14 36 M34 32 Q39 29 45 28" stroke="#A3E635" strokeWidth="1.8" strokeLinecap="round" />
+      
+      {/* ใบไผ่ชั้นหลัง (สีเข้มกว่าเพื่อสร้างมิติ) */}
+      <path d="M21 45 C12 43 6 33 10 21 C18 28 22 36 21 45 Z" fill="#3F6212" stroke="#BEF264" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M36 31 C43 24 53 24 56 32 C48 36 41 35 36 31 Z" fill="#3F6212" stroke="#BEF264" strokeWidth="1.4" strokeLinejoin="round" />
+      
+      {/* ใบไผ่ชั้นหน้า (ใบเรียวยาวโค้งพริ้ว) */}
+      <path d="M24 44 C20 31 25 19 35 14 C35 26 31 37 24 44 Z" fill="#4D9B38" stroke="#DCFCE7" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M34 30 C36 18 44 9 54 8 C51 20 44 27 34 30 Z" fill="#65A30D" stroke="#ECFCCB" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M19 52 C11 53 5 48 4 41 C11 42 16 46 19 52 Z" fill="#65A30D" stroke="#ECFCCB" strokeWidth="1.5" strokeLinejoin="round" />
+      
+      {/* เส้นแกนกลางใบไผ่ */}
+      <path d="M25 41 Q29 29 33 18 M36 28 Q43 19 51 11" stroke="#ECFCCB" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
+    </svg>
+  ),
+
+  // เรือมังกร (Dragon Boat) - หัวมังกรมีเขาและแผงคอ, ลายเกล็ดลำเรือ, ไม้พายเรียงจังหวะ
+  ({ size = 32, glow = 'rgba(251, 146, 60, 0.85)' }) => (
+    <svg width={size * 1.25} height={size} viewBox="0 0 80 56" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      {/* คลื่นน้ำด้านล่าง */}
+      <path d="M8 49 Q20 46 32 49 T56 49 T74 48" stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+      
+      {/* ลำตัวเรือมังกร */}
+      <path d="M17 34 Q42 42 64 33 L59 44 Q40 48 22 44 Z" fill="#B91C1C" stroke="#FDE68A" strokeWidth="1.8" strokeLinejoin="round" />
+      {/* แถบลายเกล็ดสีทองข้างเรือ */}
+      <path d="M23 39 Q41 44 58 38" stroke="#FBBF24" strokeWidth="2.2" strokeDasharray="3 3" strokeLinecap="round" />
+      
+      {/* หางมังกรโค้งเชิดด้านหลัง */}
+      <path d="M62 35 Q73 28 74 17 Q68 22 65 27 Q70 26 71 31 Q65 34 60 36 Z" fill="#15803D" stroke="#BBF7D0" strokeWidth="1.6" strokeLinejoin="round" />
+      
+      {/* หัวมังกรด้านหน้า (มีเขา แผงคอ และปากอ้า) */}
+      <path d="M19 35 L14 23 L18 15 L12 19 L7 23 L13 26 L8 30 L16 36 Z" fill="#16A34A" stroke="#DCFCE7" strokeWidth="1.6" strokeLinejoin="round" />
+      {/* ดวงตาและแผงคอสีทอง */}
+      <circle cx="13.5" cy="22.5" r="1.6" fill="#FEF08A" />
+      <path d="M18 22 L22 20 M19 26 L23 25" stroke="#FBBF24" strokeWidth="1.8" strokeLinecap="round" />
+      
+      {/* คนพายและไม้พายจ้วงน้ำ */}
+      <g stroke="#FDE68A" strokeLinecap="round">
+        {/* หัวฝีพาย 3 คน */}
+        <circle cx="31" cy="30" r="2.2" fill="#FDE68A" stroke="none" />
+        <circle cx="41" cy="31" r="2.2" fill="#FDE68A" stroke="none" />
+        <circle cx="51" cy="30" r="2.2" fill="#FDE68A" stroke="none" />
+        {/* ไม้พายเฉียงลงน้ำพร้อมเพรียงกัน */}
+        <path d="M32 32 L27 47 M42 33 L37 48 M52 32 L47 47" strokeWidth="2.2" />
+      </g>
+    </svg>
+  ),
+  ];
+
+// 11. วันไหว้พระจันทร์ (中秋節)
+const MID_AUTUMN_SVG_ICONS = [
+  // ขนมไหว้พระจันทร์ (Mooncake) - โชว์ตัวขนมและลายพิมพ์ชัดๆ
+  // ขนมไหว้พระจันทร์ (Mooncake) - ทรงกลมหอย/กลีบขอบ มีกรอบกลาง
+  ({ size = 30, glow = 'rgba(251, 191, 36, 0.8)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 6px ${glow})` }}>
+      {/* ด้านข้างตัวขนม (ความหนาแป้งสีน้ำตาลเข้มขึ้น) */}
+      <path
+        d="M11 32 C11 26, 15 21, 21 20 C24 15, 30 13, 32 13 C34 13, 40 15, 43 20 C49 21, 53 26, 53 32 L53 43 C53 49, 47 53, 32 53 C17 53, 11 49, 11 43 Z"
+        fill="#92400E"
+        stroke="#B45309"
+        strokeWidth="1.5"
+      />
+      {/* ร่องแนวตั้งด้านข้างให้เห็นเนื้อขนม */}
+      <path d="M18 37 V48 M27 40 V52 M37 40 V52 M46 37 V48" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
+
+      {/* หน้าขนมด้านบน (ทรงกลมหยักโค้ง 8 กลีบ) */}
+      <path
+        d="M32 9 C35.5 9, 38 11.5, 40.5 13.5 C43.5 12.5, 47 13.5, 49.5 16.5 C52 19, 53 22.5, 52 25.5 C54 28, 56.5 30.5, 56.5 34 C56.5 37.5, 54 40, 52 42.5 C53 45.5, 52 49, 49.5 51.5 C47 54.5, 43.5 55.5, 40.5 54.5 C38 56.5, 35.5 59, 32 59 C28.5 59, 26 56.5, 23.5 54.5 C20.5 55.5, 17 54.5, 14.5 51.5 C12 49, 11 45.5, 12 42.5 C10 40, 7.5 37.5, 7.5 34 C7.5 30.5, 10 28, 12 25.5 C11 22.5, 12 19, 14.5 16.5 C17 13.5, 20.5 12.5, 23.5 13.5 C26 11.5, 28.5 9, 32 9 Z"
+        fill="#D97706"
+        stroke="#FBBF24"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+
+      {/* ลายกลีบโค้งรอบขอบด้านใน */}
+      <path
+        d="M32 14 C34.5 14, 36.5 16, 38.5 17.5 C41 17, 43.5 18, 45.5 20.5 C47.5 22.5, 48.5 25, 47.5 27.5 C49.5 29.5, 51.5 31.5, 51.5 34 C51.5 36.5, 49.5 38.5, 47.5 40.5 C48.5 43, 47.5 45.5, 45.5 47.5 C43.5 50, 41 51, 38.5 50.5 C36.5 52, 34.5 54, 32 54 C29.5 54, 27.5 52, 25.5 50.5 C23 51, 20.5 50, 18.5 47.5 C16.5 45.5, 15.5 43, 16.5 40.5 C14.5 38.5, 12.5 36.5, 12.5 34 C12.5 31.5, 14.5 29.5, 16.5 27.5 C15.5 25, 16.5 22.5, 18.5 20.5 C20.5 18, 23 17, 25.5 17.5 C27.5 16, 29.5 14, 32 14 Z"
+        fill="#F59E0B"
+        stroke="#FDE68A"
+        strokeWidth="1.2"
+        opacity="0.9"
+      />
+
+      {/* กรอบสี่เหลี่ยมโค้งมนตรงกลาง */}
+      <rect
+        x="21"
+        y="23"
+        width="22"
+        height="22"
+        rx="5"
+        fill="#FBBF24"
+        stroke="#FEF3C7"
+        strokeWidth="1.5"
+      />
+
+      {/* ลายเส้น/ตัวอักษรนูนด้านในกรอบกลาง */}
+      <g stroke="#92400E" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        {/* ซีกบน */}
+        <path d="M25.5 28 H38.5 M32 26.5 V32" />
+        {/* ซีกล่าง */}
+        <path d="M25.5 35.5 H31 M28 34 V40.5 M34.5 34.5 H38.5 V40.5 H35.5" />
+      </g>
+    </svg>
+  ),
+  // พระจันทร์เต็มดวง
+  ({ size = 30, glow = 'rgba(253, 224, 71, 0.95)' }) => (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 9px ${glow})` }}>
+      <circle cx="32" cy="32" r="23" fill="#FDE68A" stroke="#FFF7CC" strokeWidth="2" />
+      <circle cx="23" cy="23" r="4" fill="#FACC15" opacity="0.65" /><circle cx="41" cy="38" r="6" fill="#FACC15" opacity="0.5" /><circle cx="26" cy="43" r="2.5" fill="#FACC15" opacity="0.6" />
+    </svg>
+  ),
+  // โคมไฟเทศกาล
+  ({ size = 28, glow = 'rgba(251, 146, 60, 0.9)' }) => (
+    <svg width={size * 0.85} height={size * 1.2} viewBox="0 0 56 76" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
+      <path d="M28 4 V12 M28 59 V72" stroke="#FDE68A" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M28 12 C9 12 8 25 12 36 C15 47 21 56 28 59 C35 56 41 47 44 36 C48 25 47 12 28 12 Z" fill="#DC2626" stroke="#FDE68A" strokeWidth="2" />
+      <path d="M14 25 H42 M12 38 H44 M20 14 Q28 35 20 56 M36 14 Q28 35 36 56" stroke="#FBBF24" strokeWidth="1.5" fill="none" />
+    </svg>
+  ),
+];
+
 // กำหนดธีมของแต่ละเทศกาล
 const SEASON_CONFIG = {
   newyear: {
@@ -541,6 +696,18 @@ const SEASON_CONFIG = {
     count: 18,
     svgIcons: THAIDRESS_SVG_ICONS,
     glow: 'rgba(251, 191, 36, 0.85)',
+  },
+  dragonboat: {
+    direction: 'gentleDown',
+    count: 16,
+    svgIcons: DRAGONBOAT_SVG_ICONS,
+    glow: 'rgba(74, 222, 128, 0.85)',
+  },
+  midautumn: {
+    direction: 'up',
+    count: 18,
+    svgIcons: MID_AUTUMN_SVG_ICONS,
+    glow: 'rgba(253, 224, 71, 0.9)',
   },
   fatherday: {
     direction: 'down',

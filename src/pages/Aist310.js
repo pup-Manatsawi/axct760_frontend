@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 
 function Aist310() {
@@ -72,9 +72,9 @@ function Aist310() {
     row.ISAF021,
     row.ISAF002,
     row.ISAG101,
-    row.ISAG103,
-    row.ISAG104,
-    row.ISAG105,
+    row.ISAF113_SUM,
+    row.ISAF114_SUM,
+    row.ISAF115_SUM,
     row.ISAG004,
     row.XMDL001,
     row.UNIT,
@@ -112,25 +112,85 @@ function Aist310() {
   const currentRows = Array.isArray(data) ? data.slice(indexOfFirstRow, indexOfLastRow) : [];
   const totalPages = Math.ceil((data?.length || 0) / rowsPerPage);
 
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
     if (!Array.isArray(data) || data.length === 0) {
       return alert('ไม่มีข้อมูลให้ดาวน์โหลด');
     }
 
-    const worksheetData = [
-      headers,
-      ...data.map(mapRow),
-    ];
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Data');
 
-    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
-    const workbook = XLSX.utils.book_new();
+    // 1. เพิ่มแถวหัวคอลัมน์
+    const headerRow = worksheet.addRow(headers);
+    headerRow.height = 26;
 
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
+    // 2. ใส่สีและสไตล์ให้หัวคอลัมน์
+    headerRow.eachCell((cell) => {
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF3730A3' }, // สีน้ำเงินเข้มเข้ากับธีมปุ่ม
+      };
+      cell.font = {
+        name: 'Calibri',
+        size: 11,
+        bold: true,
+        color: { argb: 'FFFFFFFF' }, // ตัวหนังสือสีขาว
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center',
+      };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        right: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      };
+    });
 
-    const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    // 3. เพิ่มแถวข้อมูล
+    data.forEach((row) => {
+      const values = mapRow(row).map((v) => (v !== null && v !== undefined ? v : ''));
+      const dataRow = worksheet.addRow(values);
 
+      dataRow.eachCell((cell) => {
+        cell.font = {
+          name: 'Calibri',
+          size: 11,
+          color: { argb: 'FF0F172A' },
+        };
+        cell.alignment = {
+          vertical: 'middle',
+          horizontal: typeof cell.value === 'number' ? 'right' : 'left',
+        };
+        cell.border = {
+          bottom: { style: 'hair', color: { argb: 'FFE2E8F0' } },
+          left: { style: 'hair', color: { argb: 'FFE2E8F0' } },
+          right: { style: 'hair', color: { argb: 'FFE2E8F0' } },
+        };
+      });
+    });
+
+    // 4. ปรับความกว้างคอลัมน์ให้พอดีกับข้อมูล
+    worksheet.columns.forEach((column) => {
+      let maxLength = 10;
+      column.eachCell({ includeEmpty: true }, (cell) => {
+        const text = cell.value !== null && cell.value !== undefined ? String(cell.value) : '';
+        maxLength = Math.max(maxLength, text.length);
+      });
+      column.width = Math.min(Math.max(maxLength + 4, 12), 45);
+    });
+
+    // ตรึงแถวหัวตาราง
+    worksheet.views = [{ state: 'frozen', ySplit: 1 }];
+
+    // 5. สร้างไฟล์และดาวน์โหลด
+    const buffer = await workbook.xlsx.writeBuffer();
     saveAs(
-      new Blob([wbout]),
+      new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      }),
       `AIST310_${startDate}_to_${endDate}.xlsx`
     );
   };
@@ -141,26 +201,26 @@ function Aist310() {
       padding: '32px 24px',
       maxWidth: '1940px',
       margin: '0 auto',
-      backgroundColor: 'var(--bg-color)', 
-      color: 'var(--text-color)',         
+      backgroundColor: 'var(--bg-color)',
+      color: 'var(--text-color)',
       minHeight: '100vh',
       boxSizing: 'border-box',
-      transition: 'background-color 0.15s ease, color 0.15s ease' /* 🌟 [แก้ไข] สลับเฉดพื้นหลังใหญ่ให้นุ่มนวลกระชับขึ้น ไม่ใช้คำสั่ง all */
+      transition: 'background-color 0.15s ease, color 0.15s ease'
     }}>
       {/* Header Section */}
-      <div style={{ 
-        marginBottom: '28px', 
-        display: 'flex', 
-        alignItems: 'center', 
+      <div style={{
+        marginBottom: '28px',
+        display: 'flex',
+        alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '16px',
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         padding: '24px 32px',
         borderRadius: '16px',
         boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
-        border: '1px solid var(--border-color)', 
-        transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
+        border: '1px solid var(--border-color)',
+        transition: 'background-color 0.15s ease, border-color 0.15s ease'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div style={{
@@ -185,13 +245,13 @@ function Aist310() {
             <h2 style={{
               fontSize: '22px',
               fontWeight: '700',
-              color: 'var(--text-color)', 
+              color: 'var(--text-color)',
               margin: '0 0 4px 0',
               letterSpacing: '-0.3px'
             }}>
               AIST310 REPORT
             </h2>
-            <p style={{ color: 'var(--text-color)', opacity: 0.7, fontSize: '13px', margin: 0, fontWeight: '400' }}> 
+            <p style={{ color: 'var(--text-color)', opacity: 0.7, fontSize: '13px', margin: 0, fontWeight: '400' }}>
               ระบบรายงานข้อมูลการขายสินค้าและรายได้ (Sales Income Report)
             </p>
           </div>
@@ -200,20 +260,20 @@ function Aist310() {
         <div style={{
           fontSize: '13px',
           color: 'var(--text-color)',
-          backgroundColor: 'var(--bg-color)', 
+          backgroundColor: 'var(--bg-color)',
           padding: '8px 16px',
           borderRadius: '20px',
           fontWeight: '500',
-          border: '1px solid var(--border-color)', 
-          transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
+          border: '1px solid var(--border-color)',
+          transition: 'background-color 0.15s ease, border-color 0.15s ease'
         }}>
-          รายการทั้งหมด: <strong style={{ color: 'var(--text-color)' }}>{data.length}</strong> รายการ 
+          รายการทั้งหมด: <strong style={{ color: 'var(--text-color)' }}>{data.length}</strong> รายการ
         </div>
       </div>
 
       {/* Filter Card */}
       <div style={{
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         padding: '24px',
         borderRadius: '16px',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)',
@@ -222,11 +282,11 @@ function Aist310() {
         alignItems: 'flex-end',
         gap: '20px',
         marginBottom: '24px',
-        border: '1px solid var(--border-color)', 
-        transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
+        border: '1px solid var(--border-color)',
+        transition: 'background-color 0.15s ease, border-color 0.15s ease'
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>Start Date</label> 
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>Start Date</label>
           <input
             type="date"
             value={startDate}
@@ -234,11 +294,11 @@ function Aist310() {
             style={{
               padding: '10px 14px',
               borderRadius: '8px',
-              border: '1px solid var(--border-color)', 
+              border: '1px solid var(--border-color)',
               fontSize: '14px',
               outline: 'none',
-              backgroundColor: 'var(--bg-color)', 
-              color: 'var(--text-color)',         
+              backgroundColor: 'var(--bg-color)',
+              color: 'var(--text-color)',
               fontWeight: '500',
               transition: 'all 0.2s ease'
             }}
@@ -246,7 +306,7 @@ function Aist310() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>End Date</label> 
+          <label style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-color)' }}>End Date</label>
           <input
             type="date"
             value={endDate}
@@ -254,11 +314,11 @@ function Aist310() {
             style={{
               padding: '10px 14px',
               borderRadius: '8px',
-              border: '1px solid var(--border-color)', 
+              border: '1px solid var(--border-color)',
               fontSize: '14px',
               outline: 'none',
-              backgroundColor: 'var(--bg-color)', 
-              color: 'var(--text-color)',         
+              backgroundColor: 'var(--bg-color)',
+              color: 'var(--text-color)',
               fontWeight: '500',
               transition: 'all 0.2s ease'
             }}
@@ -294,15 +354,15 @@ function Aist310() {
             onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.97)'}
             onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
           >
-            <svg 
-              xmlns="http://www.w3.org/2000/svg" 
-              width="18" 
-              height="18" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2.2" 
-              strokeLinecap="round" 
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
               strokeLinejoin="round"
             >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -316,19 +376,19 @@ function Aist310() {
 
       {/* Content Section */}
       <div style={{
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         borderRadius: '16px',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02)',
-        border: '1px solid var(--border-color)', 
+        border: '1px solid var(--border-color)',
         overflow: 'hidden',
-        transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
+        transition: 'background-color 0.15s ease, border-color 0.15s ease'
       }}>
         {loading ? (
           <div style={{ padding: '80px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
             <div style={{
               width: '40px',
               height: '40px',
-              border: '3px solid var(--border-color)', 
+              border: '3px solid var(--border-color)',
               borderTop: '3px solid #2563eb',
               borderRadius: '50%',
               animation: 'spin 0.8s linear infinite'
@@ -340,8 +400,8 @@ function Aist310() {
               }
             `}</style>
             <div>
-              <p style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '600', color: 'var(--text-color)' }}>กำลังโหลดข้อมูล...</p> 
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>正在載入資料，請稍候...</p> 
+              <p style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '600', color: 'var(--text-color)' }}>กำลังโหลดข้อมูล...</p>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>正在載入資料，請稍候...</p>
             </div>
           </div>
         ) : !Array.isArray(data) || data.length === 0 ? (
@@ -350,11 +410,11 @@ function Aist310() {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              backgroundColor: 'var(--bg-color)', 
+              backgroundColor: 'var(--bg-color)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--text-color)', 
+              color: 'var(--text-color)',
               opacity: 0.8,
               marginBottom: '4px'
             }}>
@@ -365,8 +425,8 @@ function Aist310() {
               </svg>
             </div>
             <div>
-              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '600', color: 'var(--text-color)' }}>ไม่พบข้อมูล กรุณาตรวจสอบช่วงเวลาอีกครั้ง</h4> 
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>未找到資料，請再次檢查日期範圍。</p> 
+              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '600', color: 'var(--text-color)' }}>ไม่พบข้อมูล กรุณาตรวจสอบช่วงเวลาอีกครั้ง</h4>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>未找到資料，請再次檢查日期範圍。</p>
             </div>
           </div>
         ) : (
@@ -378,17 +438,17 @@ function Aist310() {
             }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800, textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-color)' }}> 
+                  <tr style={{ backgroundColor: 'var(--bg-color)' }}>
                     {headers.map((h, i) => (
                       <th
                         key={i}
                         style={{
                           position: 'sticky',
                           top: 0,
-                          backgroundColor: 'var(--bg-color)', 
-                          color: 'var(--text-color)',         
-                          borderBottom: '2px solid var(--border-color)', 
-                          borderRight: '1px solid var(--border-color)',  
+                          backgroundColor: 'var(--bg-color)',
+                          color: 'var(--text-color)',
+                          borderBottom: '2px solid var(--border-color)',
+                          borderRight: '1px solid var(--border-color)',
                           padding: '14px 16px',
                           fontSize: '12px',
                           fontWeight: '700',
@@ -414,20 +474,19 @@ function Aist310() {
                           backgroundColor: rowBgColor,
                           transition: 'background-color 0.15s'
                         }}
-                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-color)'} 
+                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--border-color)'}
                         onMouseOut={(e) => e.currentTarget.style.backgroundColor = rowBgColor}
                       >
                         {mapRow(row).map((value, i) => (
                           <td
                             key={i}
                             style={{
-                              borderBottom: '1px solid var(--border-color)', 
-                              borderRight: '1px solid var(--border-color)',  
+                              borderBottom: '1px solid var(--border-color)',
+                              borderRight: '1px solid var(--border-color)',
                               padding: '12px 16px',
                               fontSize: '13px',
-                              color: 'var(--text-color)',                    
+                              color: 'var(--text-color)',
                               whiteSpace: 'nowrap'
-                              /* 🌟 [แก้ไข] ลบ transition: 'all 0.3s ease' ที่หน่วง CPU ออกไปเรียบร้อยเพื่อให้สลับสีได้ลื่นเร็วปรี๊ดครับ */
                             }}
                           >
                             {value !== null && value !== undefined ? String(value) : ''}
@@ -447,13 +506,13 @@ function Aist310() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '16px 24px',
-                borderTop: '1px solid var(--border-color)', 
-                backgroundColor: 'var(--card-bg)',         
+                borderTop: '1px solid var(--border-color)',
+                backgroundColor: 'var(--card-bg)',
                 flexWrap: 'wrap',
                 gap: '12px',
-                transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
+                transition: 'background-color 0.15s ease, border-color 0.15s ease'
               }}>
-                <div style={{ fontSize: '13px', color: 'var(--text-color)', opacity: 0.8 }}> 
+                <div style={{ fontSize: '13px', color: 'var(--text-color)', opacity: 0.8 }}>
                   Page <strong style={{ color: 'var(--text-color)' }}>{currentPage}</strong> of <strong style={{ color: 'var(--text-color)' }}>{totalPages}</strong> (Showing {rowsPerPage} rows per page)
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -463,7 +522,7 @@ function Aist310() {
                     style={{
                       padding: '8px 16px',
                       borderRadius: '8px',
-                      border: '1px solid var(--border-color)', 
+                      border: '1px solid var(--border-color)',
                       backgroundColor: currentPage === 1 ? 'var(--bg-color)' : 'var(--card-bg)',
                       color: currentPage === 1 ? 'var(--border-color)' : 'var(--text-color)',
                       fontSize: '13px',
@@ -480,7 +539,7 @@ function Aist310() {
                     style={{
                       padding: '8px 16px',
                       borderRadius: '8px',
-                      border: '1px solid var(--border-color)', 
+                      border: '1px solid var(--border-color)',
                       backgroundColor: currentPage === totalPages ? 'var(--bg-color)' : 'var(--card-bg)',
                       color: currentPage === totalPages ? 'var(--border-color)' : 'var(--text-color)',
                       fontSize: '13px',
