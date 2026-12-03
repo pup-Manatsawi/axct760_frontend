@@ -71,7 +71,9 @@ function Aist310() {
     row.BRANCH_NO,
     row.ISAF021,
     row.ISAF002,
-    row.ISAG101,
+    row.ISAG101 !== null && row.ISAG101 !== undefined && row.ISAG101 !== '' && !isNaN(Number(row.ISAG101))
+      ? Number(row.ISAG101)
+      : row.ISAG101,
     row.ISAG103,
     row.ISAG104,
     row.ISAG105,
@@ -151,7 +153,21 @@ function Aist310() {
 
     // 3. เพิ่มแถวข้อมูล
     data.forEach((row) => {
-      const values = mapRow(row).map((v) => (v !== null && v !== undefined ? v : ''));
+      const values = mapRow(row).map((v, idx) => {
+        if (v === null || v === undefined || v === '') return '';
+
+        // index 8 คือคอลัมน์ 'UNIT PRICE' (row.ISAG101)
+        if (idx === 8) {
+          const cleaned = String(v).replace(/,/g, '').trim();
+          const num = Number(cleaned);
+          if (cleaned !== '' && !isNaN(num)) {
+            return num;
+          }
+        }
+
+        return v;
+      });
+
       const dataRow = worksheet.addRow(values);
 
       dataRow.eachCell((cell) => {
@@ -164,6 +180,10 @@ function Aist310() {
           vertical: 'middle',
           horizontal: typeof cell.value === 'number' ? 'right' : 'left',
         };
+        // col 9 คือคอลัมน์ 'UNIT PRICE'
+        if (cell.col === 9 && typeof cell.value === 'number') {
+          cell.numFmt = '#,##0.00';
+        }
         cell.border = {
           bottom: { style: 'hair', color: { argb: 'FFE2E8F0' } },
           left: { style: 'hair', color: { argb: 'FFE2E8F0' } },
