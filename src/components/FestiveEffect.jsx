@@ -412,19 +412,351 @@ const OKPHANSA_SVG_ICONS = [
 ];
 
 // 8. วันพ่อ (หัวใจสีทอง)
+
 const FATHERDAY_SVG_ICONS = [
-  ({ size = 28, glow = 'rgba(250, 204, 21, 0.88)' }) => (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" style={{ filter: `drop-shadow(0 0 8px ${glow})` }}>
-      <path
-        d="M32 54 C32 54 9 39 9 23 C9 15.5 14.8 10 21.5 10 C26.2 10 29.8 12.6 32 16.5 C34.2 12.6 37.8 10 42.5 10 C49.2 10 55 15.5 55 23 C55 39 32 54 32 54 Z"
-        fill="#F59E0B"
-        stroke="#FEF08A"
-        strokeWidth="1.6"
+  // 1. พระบรมสาทิสลักษณ์ รัชกาลที่ 9 - ภาพวาดกึ่งการ์ตูนลงสีละเอียด
+  
+({ size = 68, glow = 'rgba(250, 204, 21, 0.78)' }) => {
+  const uid = React.useId();
+
+  return (
+    <svg
+      width={size * 0.95}
+      height={size * 1.35}
+      viewBox="0 0 100 142"
+      style={{
+        overflow: 'visible',
+        filter: `drop-shadow(0 3px 8px ${glow})`
+      }}
+    >
+      <defs>
+        <linearGradient id={`${uid}-skin`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffe5ca" />
+          <stop offset="55%" stopColor="#f2c29f" />
+          <stop offset="100%" stopColor="#d99a7c" />
+        </linearGradient>
+
+        <linearGradient id={`${uid}-hair`} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#55463f" />
+          <stop offset="45%" stopColor="#29272a" />
+          <stop offset="100%" stopColor="#17191c" />
+        </linearGradient>
+
+        <linearGradient id={`${uid}-uniform`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fffef4" />
+          <stop offset="50%" stopColor="#e9e7d9" />
+          <stop offset="100%" stopColor="#c9c7b8" />
+        </linearGradient>
+
+        <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#fff2ae" />
+          <stop offset="45%" stopColor="#d9a83f" />
+          <stop offset="100%" stopColor="#9d6a1e" />
+        </linearGradient>
+
+        <linearGradient id={`${uid}-sash`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#244b8c" />
+          <stop offset="50%" stopColor="#4978b9" />
+          <stop offset="100%" stopColor="#173665" />
+        </linearGradient>
+
+        <radialGradient id={`${uid}-halo`}>
+          <stop offset="0%" stopColor="#fff9d8" stopOpacity="0.95" />
+          <stop offset="70%" stopColor="#f8dc83" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#f8dc83" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* แสงทองด้านหลัง */}
+      <ellipse
+        cx="50" cy="67" rx="49" ry="70"
+        fill={`url(#${uid}-halo)`}
       />
-      <ellipse cx="21" cy="20" rx="4.5" ry="2.5" transform="rotate(-25 21 20)" fill="#FEF9C3" opacity="0.75" />
+
+      {/* ลำตัวและฉลองพระองค์เต็มยศ */}
+      <path
+        d="M8 142 Q9 113 21 103 L35 94
+           L65 94 L79 103 Q91 113 92 142 Z"
+        fill={`url(#${uid}-uniform)`}
+        stroke="#b9a878"
+        strokeWidth="1.3"
+      />
+
+      {/* แขนเสื้อ */}
+      <path d="M21 105 Q12 111 10 139 L29 142 L37 103 Z"
+        fill="#e7e5d8" stroke="#c4b995" strokeWidth="1" />
+      <path d="M79 105 Q88 111 90 139 L71 142 L63 103 Z"
+        fill="#d8d6c9" stroke="#c4b995" strokeWidth="1" />
+
+      {/* ปลายแขนและขอบทอง */}
+      <path d="M11 133 L28 136 L28 142 L9 142 Z"
+        fill={`url(#${uid}-gold)`} />
+      <path d="M72 136 L89 133 L91 142 L72 142 Z"
+        fill={`url(#${uid}-gold)`} />
+
+      {/* คอเสื้อสูง */}
+      <path d="M39 83 L39 101 L50 111 L61 101 L61 83 Z"
+        fill="#f5f0dc" stroke="#c8b98e" strokeWidth="1" />
+
+      {/* คอเสื้อด้านใน */}
+      <path d="M40 88 L50 101 L60 88 L58 104 L50 111 L42 104 Z"
+        fill="#fffdf2" stroke="#d6c79f" strokeWidth="0.8" />
+
+      {/* อินทรธนูซ้าย */}
+      <path d="M21 101 L35 91 L43 98 L34 108 L19 108 Z"
+        fill={`url(#${uid}-gold)`}
+        stroke="#9b712e" strokeWidth="1.2" />
+      <path d="M24 102 L35 96 L39 99 L33 104 Z"
+        fill="#fff0b2" />
+      <path d="M26 106 L36 100 M29 108 L38 102"
+        stroke="#a77827" strokeWidth="1" />
+
+      {/* อินทรธนูขวา */}
+      <path d="M79 101 L65 91 L57 98 L66 108 L81 108 Z"
+        fill={`url(#${uid}-gold)`}
+        stroke="#9b712e" strokeWidth="1.2" />
+      <path d="M76 102 L65 96 L61 99 L67 104 Z"
+        fill="#fff0b2" />
+      <path d="M74 106 L64 100 M71 108 L62 102"
+        stroke="#a77827" strokeWidth="1" />
+
+      {/* สาบเสื้อ */}
+      <path d="M39 101 L50 111 L46 142 L36 142 Z"
+        fill="#fffdf5" stroke="#d1c7aa" strokeWidth="0.8" />
+      <path d="M61 101 L50 111 L54 142 L64 142 Z"
+        fill="#e5e2d5" stroke="#c4b995" strokeWidth="0.8" />
+
+      {/* แถบขอบทองบนเสื้อ */}
+      <path d="M34 108 L37 110 L32 142 L29 142 Z"
+        fill={`url(#${uid}-gold)`} />
+      <path d="M66 108 L63 110 L68 142 L71 142 Z"
+        fill={`url(#${uid}-gold)`} />
+
+      {/* สายสะพายเครื่องราชฯ */}
+      <path d="M68 101 L78 105 L39 142 L29 142 Z"
+        fill={`url(#${uid}-sash)`}
+        stroke="#d6b85e"
+        strokeWidth="1.2"
+      />
+      <path d="M68 103 L73 105 L36 142 L32 142 Z"
+        fill="none"
+        stroke="#a9c5e8"
+        strokeWidth="1.1"
+      />
+
+      {/* แถบทองบนสายสะพาย */}
+      <path d="M70 103 L74 105 L37 142 L34 142"
+        fill="none" stroke="#f6d77d" strokeWidth="1" />
+
+      {/* กระดุมทองเรียงกลางอก */}
+      <g fill={`url(#${uid}-gold)`} stroke="#91651f" strokeWidth="0.6">
+        <circle cx="50" cy="115" r="2.2" />
+        <circle cx="50" cy="124" r="2.2" />
+        <circle cx="50" cy="133" r="2.2" />
+      </g>
+
+      {/* แถบเครื่องราชอิสริยาภรณ์ */}
+      <rect x="39" y="111" width="8" height="5" rx="0.8"
+        fill="#b94342" stroke="#9a742d" strokeWidth="0.6" />
+      <rect x="40" y="112" width="2" height="3" fill="#f5d56c" />
+      <rect x="44" y="112" width="2" height="3" fill="#f5d56c" />
+
+      <rect x="53" y="111" width="8" height="5" rx="0.8"
+        fill="#315b9b" stroke="#9a742d" strokeWidth="0.6" />
+      <rect x="54" y="112" width="2" height="3" fill="#f5d56c" />
+      <rect x="58" y="112" width="2" height="3" fill="#f5d56c" />
+
+      {/* เหรียญตราประดับอก */}
+      <g stroke="#98702a" strokeWidth="0.8">
+        <path d="M43 117 L46 121 L43 125 L40 121 Z"
+          fill="#d6a83d" />
+        <path d="M57 117 L60 121 L57 125 L54 121 Z"
+          fill="#d6a83d" />
+        <circle cx="43" cy="121" r="1.5" fill="#fff0b0" />
+        <circle cx="57" cy="121" r="1.5" fill="#fff0b0" />
+      </g>
+
+      {/* พระศอ */}
+      <path d="M42 78 L42 95 Q50 101 58 95 L58 78 Z"
+        fill={`url(#${uid}-skin)`} />
+
+      {/* ใบหู */}
+      <ellipse cx="24" cy="54" rx="6" ry="9" fill="#e9ad91" />
+      <ellipse cx="76" cy="54" rx="6" ry="9" fill="#e9ad91" />
+      <path d="M22 53 Q26 50 27 57 M78 53 Q74 50 73 57"
+        fill="none" stroke="#b97968" strokeWidth="1" />
+
+      {/* พระพักตร์วัยหนุ่ม */}
+      <path
+        d="M28 34 Q30 17 50 17 Q71 17 73 35
+           L71 65 Q68 81 50 85 Q32 81 29 65 Z"
+        fill={`url(#${uid}-skin)`}
+        stroke="#c98e75"
+        strokeWidth="0.9"
+      />
+
+      {/* เงาพระปรางและแก้ม */}
+      <ellipse cx="36" cy="65" rx="6" ry="3.5"
+        fill="#e98f85" opacity="0.2" />
+      <ellipse cx="64" cy="65" rx="6" ry="3.5"
+        fill="#e98f85" opacity="0.2" />
+      <path d="M32 72 Q38 80 45 81"
+        fill="none" stroke="#ffe7d0" strokeWidth="1.8" opacity="0.6" />
+
+      {/* พระเกศาทรงแสกแบบวัยหนุ่ม */}
+      <path
+        d="M23 51 Q17 37 23 25 Q30 10 50 10
+           Q71 9 79 25 Q84 37 77 52
+           L72 45 Q73 34 65 30
+           Q54 24 43 29 Q31 31 28 45 L27 55 Z"
+        fill={`url(#${uid}-hair)`}
+        stroke="#171719"
+        strokeWidth="0.8"
+      />
+
+      {/* ปอยผมด้านหน้า */}
+      <path d="M25 35 Q29 19 46 17 Q58 15 66 22
+        Q54 19 48 25 Q37 24 29 40 Z"
+        fill="#393237" />
+      <path d="M29 30 Q39 17 54 18"
+        fill="none" stroke="#79645e" strokeWidth="1.5"
+        strokeLinecap="round" />
+      <path d="M43 17 Q59 12 70 26"
+        fill="none" stroke="#8d7770" strokeWidth="1"
+        strokeLinecap="round" />
+      <path d="M73 31 Q80 41 75 53 L71 47 Z"
+        fill="#252327" />
+
+      {/* คิ้ว */}
+      <path d="M32 45 Q39 41 45 45 M55 45 Q62 41 68 45"
+        fill="none" stroke="#433638" strokeWidth="1.8"
+        strokeLinecap="round" />
+
+      {/* ดวงตา */}
+      <ellipse cx="39" cy="53" rx="2" ry="2.5" fill="#302b2b" />
+      <ellipse cx="61" cy="53" rx="2" ry="2.5" fill="#302b2b" />
+      <circle cx="39.5" cy="52.2" r="0.7" fill="#fff" />
+      <circle cx="61.5" cy="52.2" r="0.7" fill="#fff" />
+
+      {/* แว่นทรงกลมบาง */}
+      <g fill="none" stroke="#665342" strokeWidth="1.5">
+        <circle cx="39" cy="54" r="9" />
+        <circle cx="61" cy="54" r="9" />
+        <path d="M48 52 Q50 50 52 52" />
+        <path d="M30 52 L24 50 M70 52 L76 50" />
+      </g>
+      <path d="M33 48 Q37 46 42 48 M55 48 Q60 46 65 48"
+        fill="none" stroke="#fff8e9" strokeWidth="0.8" opacity="0.8" />
+
+      {/* พระนาสิก */}
+      <path d="M49 57 L46 65 Q50 68 54 65"
+        fill="none" stroke="#bd806e" strokeWidth="1.2"
+        strokeLinecap="round" />
+
+      {/* พระโอษฐ์และรอยแย้มพระสรวล */}
+      <path d="M43 73 Q50 79 57 73"
+        fill="none" stroke="#a85e55" strokeWidth="1.8"
+        strokeLinecap="round" />
+      <path d="M46 74 Q50 76 54 74"
+        fill="none" stroke="#fff0df" strokeWidth="0.8" />
+
+      {/* ประกายทอง */}
+      <g fill="#ffe69a">
+        <path d="M10 35 L12 40 L17 42 L12 44 L10 49 L8 44 L3 42 L8 40 Z" />
+        <path d="M88 63 L90 67 L94 69 L90 71 L88 75 L86 71 L82 69 L86 67 Z" />
+        <path d="M16 87 L17.5 90.5 L21 92 L17.5 93.5 L16 97 L14.5 93.5 L11 92 L14.5 90.5 Z" />
+      </g>
+    </svg>
+  );
+},
+
+
+  // 2. กล้องถ่ายภาพ
+  ({ size = 54, glow = 'rgba(250, 204, 21, 0.6)' }) => (
+    <svg width={size} height={size} viewBox="0 0 100 100"
+      style={{ filter: `drop-shadow(0 3px 6px ${glow})` }}>
+      <path d="M15 33 Q15 27 23 27 H35 L42 18 H63 L70 27 H78 Q86 27 86 35 V72 Q86 80 78 80 H23 Q15 80 15 72 Z"
+        fill="#d6a64a" stroke="#8e6727" strokeWidth="3"/>
+      <rect x="23" y="36" width="54" height="36" rx="5" fill="#f5df9c"/>
+      <circle cx="50" cy="54" r="17" fill="#594d3c"/>
+      <circle cx="50" cy="54" r="12" fill="#78a8bb"/>
+      <circle cx="50" cy="54" r="7" fill="#294e65"/>
+      <circle cx="45" cy="49" r="3" fill="#fff"/>
+      <circle cx="73" cy="32" r="3" fill="#fff3bf"/>
+      <path d="M27 22 L34 22" stroke="#fff3bf" strokeWidth="3" strokeLinecap="round"/>
+    </svg>
+  ),
+
+  // 3. เมฆและฝนหลวง
+  ({ size = 56, glow = 'rgba(125, 211, 252, 0.65)' }) => (
+    <svg width={size} height={size} viewBox="0 0 100 100"
+      style={{ filter: `drop-shadow(0 3px 6px ${glow})` }}>
+      <path d="M23 64 Q8 61 13 47 Q16 35 30 37 Q35 17 55 22 Q72 24 75 41 Q92 39 91 56 Q90 68 76 68 Z"
+        fill="#fff" stroke="#9cc9dc" strokeWidth="3"/>
+      <path d="M31 72 L26 83 M51 72 L46 86 M72 72 L67 83"
+        stroke="#55a9d0" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M27 86 Q23 91 27 95 Q31 91 27 86 M47 89 Q43 94 47 98 Q51 94 47 89"
+        fill="#65b9df"/>
+      <path d="M72 15 L76 22 L83 25 L76 28 L72 35 L69 28 L62 25 L69 22 Z"
+        fill="#ffda71"/>
+    </svg>
+  ),
+
+  // 4. รวงข้าว
+  ({ size = 54, glow = 'rgba(250, 204, 21, 0.6)' }) => (
+    <svg width={size} height={size} viewBox="0 0 100 100"
+      style={{ filter: `drop-shadow(0 3px 6px ${glow})` }}>
+      <path d="M50 91 Q48 57 53 16" fill="none" stroke="#668e4c" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M49 68 Q28 55 20 61 Q28 77 49 77 M51 53 Q70 38 83 44 Q77 59 51 62 M49 84 Q32 76 25 82 Q33 94 49 91"
+        fill="#80a95d" stroke="#668e4c" strokeWidth="2"/>
+      <g fill="#f5cf57" stroke="#b68a2c" strokeWidth="1.5">
+        <ellipse cx="45" cy="22" rx="5" ry="9" transform="rotate(-35 45 22)"/>
+        <ellipse cx="57" cy="28" rx="5" ry="9" transform="rotate(35 57 28)"/>
+        <ellipse cx="43" cy="38" rx="5" ry="9" transform="rotate(-35 43 38)"/>
+        <ellipse cx="60" cy="43" rx="5" ry="9" transform="rotate(35 60 43)"/>
+        <ellipse cx="45" cy="53" rx="5" ry="9" transform="rotate(-35 45 53)"/>
+      </g>
+    </svg>
+  ),
+
+  // 5. หยดน้ำ
+  ({ size = 50, glow = 'rgba(96, 190, 255, 0.65)' }) => (
+    <svg width={size} height={size} viewBox="0 0 100 100"
+      style={{ filter: `drop-shadow(0 3px 7px ${glow})` }}>
+      <path d="M50 9 Q42 28 25 49 Q9 75 31 89 Q50 102 69 89 Q91 75 75 49 Q58 28 50 9 Z"
+        fill="#68c7e8" stroke="#3998c3" strokeWidth="3"/>
+      <path d="M43 37 Q31 53 31 65 Q31 73 37 77"
+        fill="none" stroke="#dff8ff" strokeWidth="6" strokeLinecap="round"/>
+      <circle cx="67" cy="77" r="4" fill="#dff8ff" opacity="0.8"/>
+    </svg>
+  ),
+
+  // 6. เรือใบ
+  ({ size = 56, glow = 'rgba(250, 204, 21, 0.55)' }) => (
+    <svg width={size} height={size} viewBox="0 0 100 100"
+      style={{ filter: `drop-shadow(0 3px 6px ${glow})` }}>
+      <path d="M49 13 V70" stroke="#795b36" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M44 19 L19 63 L44 63 Z" fill="#fff0bd" stroke="#c69a47" strokeWidth="2"/>
+      <path d="M55 25 L82 63 L55 63 Z" fill="#f5ce69" stroke="#c69a47" strokeWidth="2"/>
+      <path d="M13 70 Q50 83 87 70 L76 84 H26 Z"
+        fill="#a8793e" stroke="#76532c" strokeWidth="2"/>
+      <path d="M12 91 Q25 85 38 91 T64 91 T89 91"
+        fill="none" stroke="#64b8d5" strokeWidth="4" strokeLinecap="round"/>
+      <circle cx="77" cy="19" r="7" fill="#ffdc76"/>
+    </svg>
+  ),
+
+  // 7. ประกายดาว
+  ({ size = 44, glow = 'rgba(250, 204, 21, 0.8)' }) => (
+    <svg width={size} height={size} viewBox="0 0 100 100"
+      style={{ filter: `drop-shadow(0 2px 7px ${glow})` }}>
+      <path d="M50 5 L61 37 L95 50 L61 62 L50 95 L38 62 L5 50 L38 37 Z"
+        fill="#ffdf75" stroke="#d3a33a" strokeWidth="2"/>
+      <circle cx="50" cy="50" r="8" fill="#fff8d8"/>
     </svg>
   ),
 ];
+
 
 // ค่าเริ่มต้นสำหรับปีอื่นๆ ที่ยังไม่ได้ใส่ในตาราง
 const DEFAULT_FIXED_SEASONS = [
@@ -710,10 +1042,10 @@ const SEASON_CONFIG = {
     glow: 'rgba(253, 224, 71, 0.9)',
   },
   fatherday: {
-    direction: 'down',
-    count: 16,
+    direction: 'fatherday',
+    count: 12,
     svgIcons: FATHERDAY_SVG_ICONS,
-    glow: 'rgba(250, 204, 21, 0.88)',
+    glow: 'rgba(250, 204, 21, 0.78)',
   },
   halloween: {
     direction: 'down',
@@ -753,12 +1085,17 @@ const FestiveEffect = ({ overrideSeason = null }) => {
 
     const hasSvg = Array.isArray(config.svgIcons) && config.svgIcons.length > 0;
 
+    const isFatherDay = activeSeason === 'fatherday';
+
     return Array.from({ length: config.count }, (_, i) => {
       const icon = !hasSvg && config.icons ? config.icons[i % config.icons.length] : null;
       const SvgComponent = hasSvg ? config.svgIcons[i % config.svgIcons.length] : null;
       const isSnow = config.direction === 'snow';
+      const isFatherMain = isFatherDay && (i === 0 || i === 7);
       const size = isSnow
         ? Math.random() * 5 + 3
+        : isFatherDay
+        ? isFatherMain ? 92 : Math.random() * 14 + 58
         : config.direction === 'gentleDown'
         ? Math.random() * 6 + 22
         : Math.random() * 10 + 24;
@@ -768,15 +1105,18 @@ const FestiveEffect = ({ overrideSeason = null }) => {
         icon,
         SvgComponent,
         isSnow,
+        isFatherDay,
+        isFatherMain,
         pxSize: size,
         style: {
           left: `${Math.random() * 94 + 3}%`,
           width: isSnow ? `${size}px` : 'auto',
           height: isSnow ? `${size}px` : 'auto',
           fontSize: isSnow || hasSvg ? undefined : `${size}px`,
-          animationDelay: `${Math.random() * 7}s`,
-          animationDuration: `${Math.random() * 6 + 7}s`,
+          animationDelay: `${Math.random() * (isFatherDay ? 12 : 7)}s`,
+          animationDuration: isFatherDay ? `${Math.random() * 8 + 15}s` : `${Math.random() * 6 + 7}s`,
           opacity: 0,
+          zIndex: isFatherMain ? 3 : 2,
         },
       };
     });
@@ -791,20 +1131,43 @@ const FestiveEffect = ({ overrideSeason = null }) => {
       ? 'festiveSnowFall'
       : config.direction === 'gentleDown'
       ? 'festiveGentleFall'
+      : config.direction === 'fatherday'
+      ? 'fatherdayDrift'
       : 'festiveFallDown';
+
+  const isFatherDay = activeSeason === 'fatherday';
 
   return (
     <div style={containerStyle}>
+      {isFatherDay && (
+        <>
+          <div className="fatherday-ambient" />
+          <div className="fatherday-sparkles" aria-hidden="true">
+            {Array.from({ length: 22 }, (_, i) => (
+              <span
+                key={`father-sparkle-${i}`}
+                style={{
+                  left: `${(i * 47 + 9) % 97}%`,
+                  top: `${(i * 31 + 7) % 94}%`,
+                  animationDelay: `${(i % 7) * 0.55}s`,
+                  animationDuration: `${2.8 + (i % 4) * 0.7}s`,
+                  transform: `scale(${0.55 + (i % 3) * 0.25})`,
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )}
       {particles.map((item) => {
         const SvgComponent = item.SvgComponent;
 
         return (
           <div
             key={item.id}
-            className={`festive-particle ${item.isSnow ? 'is-snow' : ''}`}
+            className={`festive-particle ${item.isSnow ? 'is-snow' : ''} ${item.isFatherDay ? 'is-fatherday' : ''} ${item.isFatherMain ? 'is-fatherday-main' : ''}`}
             style={{
               ...item.style,
-              animationName,
+              animationName: item.isFatherDay ? 'fatherdayDrift' : animationName,
               filter: SvgComponent ? undefined : `drop-shadow(0 0 8px ${config.glow})`,
             }}
           >
@@ -823,6 +1186,73 @@ const FestiveEffect = ({ overrideSeason = null }) => {
           pointer-events: none;
           animation-timing-function: ease-in-out;
           animation-iteration-count: infinite;
+        }
+
+        /* Father's Day: warm golden atmosphere, soft sparkles and slower motion */
+        .fatherday-ambient {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background:
+            radial-gradient(ellipse at 18% 18%, rgba(255, 225, 135, 0.14), transparent 34%),
+            radial-gradient(ellipse at 82% 62%, rgba(255, 239, 190, 0.12), transparent 38%),
+            radial-gradient(ellipse at 50% 100%, rgba(212, 166, 59, 0.08), transparent 42%);
+          animation: fatherdayAmbient 8s ease-in-out infinite alternate;
+        }
+
+        .fatherday-sparkles {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          pointer-events: none;
+        }
+
+        .fatherday-sparkles span {
+          position: absolute;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #fff4c2;
+          box-shadow: 0 0 7px 2px rgba(255, 220, 125, 0.65), 0 0 16px rgba(250, 204, 21, 0.35);
+          opacity: 0;
+          animation: fatherdayTwinkle 3.5s ease-in-out infinite;
+        }
+
+        .festive-particle.is-fatherday:not(.is-snow) {
+          top: -145px;
+          transform-origin: center center;
+          will-change: transform, opacity;
+        }
+
+        .festive-particle.is-fatherday-main {
+          filter: drop-shadow(0 5px 12px rgba(171, 125, 25, 0.28));
+        }
+
+        @keyframes fatherdayAmbient {
+          from { opacity: 0.55; }
+          to { opacity: 1; }
+        }
+
+        @keyframes fatherdayTwinkle {
+          0%, 100% { opacity: 0.08; transform: scale(0.55); }
+          45% { opacity: 0.85; transform: scale(1.2); }
+          65% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        @keyframes fatherdayDrift {
+          0% {
+            transform: translate3d(0, -2vh, 0) rotate(-5deg);
+            opacity: 0;
+          }
+          12% { opacity: 0.94; }
+          28% { transform: translate3d(16px, 25vh, 0) rotate(3deg); }
+          52% { transform: translate3d(-13px, 53vh, 0) rotate(-3deg); opacity: 0.96; }
+          76% { transform: translate3d(18px, 80vh, 0) rotate(4deg); }
+          90% { opacity: 0.82; }
+          100% {
+            transform: translate3d(-8px, 112vh, 0) rotate(-4deg);
+            opacity: 0;
+          }
         }
 
         .festive-particle:not(.is-snow) {
