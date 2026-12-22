@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import SantaSleigh from './SantaSleigh';
 
 // ตารางช่วงวันของเทศกาลตามปี (รูปแบบ: 'MM-DD' ถึง 'MM-DD')
 const SEASON_SCHEDULE_BY_YEAR = {
@@ -1060,10 +1061,11 @@ const SEASON_CONFIG = {
     glow: 'rgba(255, 170, 50, 0.85)',
   },
   christmas: {
-    direction: 'snow',
-    count: 24,
+    // Christmas: ผสมหิมะ เครื่องประดับ และประกายไฟโทนเขียว-ทอง-แดง
+    direction: 'christmas',
+    count: 72,
     icons: ['❄️'],
-    glow: 'rgba(255, 255, 255, 0.85)',
+    glow: 'rgba(255, 210, 120, 0.9)',
   },
 };
 
@@ -1086,16 +1088,19 @@ const FestiveEffect = ({ overrideSeason = null }) => {
     const hasSvg = Array.isArray(config.svgIcons) && config.svgIcons.length > 0;
 
     const isFatherDay = activeSeason === 'fatherday';
+    const isChristmas = activeSeason === 'christmas';
 
     return Array.from({ length: config.count }, (_, i) => {
+      const isSnow = config.direction === 'snow' || (isChristmas && i % 3 === 0);
       const icon = !hasSvg && config.icons ? config.icons[i % config.icons.length] : null;
       const SvgComponent = hasSvg ? config.svgIcons[i % config.svgIcons.length] : null;
-      const isSnow = config.direction === 'snow';
       const isFatherMain = isFatherDay && (i === 0 || i === 7);
       const size = isSnow
-        ? Math.random() * 5 + 3
+        ? Math.random() * 9 + 7
         : isFatherDay
         ? isFatherMain ? 92 : Math.random() * 14 + 58
+        : isChristmas
+        ? Math.random() * 16 + 25
         : config.direction === 'gentleDown'
         ? Math.random() * 6 + 22
         : Math.random() * 10 + 24;
@@ -1107,14 +1112,19 @@ const FestiveEffect = ({ overrideSeason = null }) => {
         isSnow,
         isFatherDay,
         isFatherMain,
+        isChristmas,
         pxSize: size,
         style: {
           left: `${Math.random() * 94 + 3}%`,
           width: isSnow ? `${size}px` : 'auto',
           height: isSnow ? `${size}px` : 'auto',
           fontSize: isSnow || hasSvg ? undefined : `${size}px`,
-          animationDelay: `${Math.random() * (isFatherDay ? 12 : 7)}s`,
-          animationDuration: isFatherDay ? `${Math.random() * 8 + 15}s` : `${Math.random() * 6 + 7}s`,
+          animationDelay: `${Math.random() * (isFatherDay ? 12 : isChristmas ? 18 : 7)}s`,
+          animationDuration: isFatherDay
+            ? `${Math.random() * 8 + 15}s`
+            : isChristmas
+            ? isSnow ? `${Math.random() * 13 + 17}s` : `${Math.random() * 9 + 13}s`
+            : `${Math.random() * 6 + 7}s`,
           opacity: 0,
           zIndex: isFatherMain ? 3 : 2,
         },
@@ -1136,9 +1146,42 @@ const FestiveEffect = ({ overrideSeason = null }) => {
       : 'festiveFallDown';
 
   const isFatherDay = activeSeason === 'fatherday';
+  const isChristmas = activeSeason === 'christmas';
 
   return (
     <div style={containerStyle}>
+      {isChristmas && (
+        <>
+          <div className="christmas-ambient" aria-hidden="true" />
+          <div className="christmas-snowfall" aria-hidden="true">
+            {Array.from({ length: 90 }, (_, i) => {
+              const symbols = ['❄', '❅', '❆', '✻', '•'];
+              const size = i % 5 === 0 ? 15 + (i % 4) * 2 : 7 + (i % 6) * 2;
+              return (
+                <span
+                  key={`christmas-snow-${i}`}
+                  className={`christmas-snowflake ${i % 5 === 0 ? 'large' : ''}`}
+                  style={{
+                    left: `${(i * 37 + 11) % 100}%`,
+                    fontSize: `${size}px`,
+                    animationDuration: `${9 + (i % 11) * 1.35}s`,
+                    animationDelay: `${-((i * 7) % 24)}s`,
+                    opacity: 0.35 + (i % 5) * 0.12,
+                    '--drift': `${(i % 2 === 0 ? 1 : -1) * (12 + (i % 7) * 5)}px`,
+                  }}
+                >
+                  {symbols[i % symbols.length]}
+                </span>
+              );
+            })}
+          </div>
+          <div className="christmas-snowbank" aria-hidden="true">
+            <div className="christmas-snowbank-back" />
+            <div className="christmas-snowbank-front" />
+          </div>
+        </>
+      )}
+      {isChristmas && <SantaSleigh />}
       {isFatherDay && (
         <>
           <div className="fatherday-ambient" />
@@ -1159,22 +1202,28 @@ const FestiveEffect = ({ overrideSeason = null }) => {
         </>
       )}
       {particles.map((item) => {
+        // Christmas ใช้ชั้นหิมะแยกต่างหาก ไม่ render อนุภาคชุดเดิมซ้ำ
+        if (item.isChristmas) return null;
         const SvgComponent = item.SvgComponent;
 
         return (
           <div
             key={item.id}
-            className={`festive-particle ${item.isSnow ? 'is-snow' : ''} ${item.isFatherDay ? 'is-fatherday' : ''} ${item.isFatherMain ? 'is-fatherday-main' : ''}`}
+            className={`festive-particle ${item.isSnow ? 'is-snow' : ''} ${item.isFatherDay ? 'is-fatherday' : ''} ${item.isFatherMain ? 'is-fatherday-main' : ''} ${item.isChristmas ? 'is-christmas' : ''}`}
             style={{
               ...item.style,
-              animationName: item.isFatherDay ? 'fatherdayDrift' : animationName,
+              animationName: item.isFatherDay
+                ? 'fatherdayDrift'
+                : item.isSnow
+                ? 'festiveSnowFall'
+                : animationName,
               filter: SvgComponent ? undefined : `drop-shadow(0 0 8px ${config.glow})`,
             }}
           >
             {SvgComponent ? (
               <SvgComponent size={item.pxSize} glow={config.glow} />
             ) : (
-              !item.isSnow && item.icon
+              item.isSnow ? '❄' : item.icon
             )}
           </div>
         );
@@ -1189,6 +1238,94 @@ const FestiveEffect = ({ overrideSeason = null }) => {
         }
 
         /* Father's Day: warm golden atmosphere, soft sparkles and slower motion */
+        /* Christmas: warm winter atmosphere, delicate falling snow */
+        .christmas-ambient {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background:
+            radial-gradient(ellipse at 12% 8%, rgba(30, 120, 75, 0.13), transparent 35%),
+            radial-gradient(ellipse at 88% 18%, rgba(190, 35, 45, 0.10), transparent 32%),
+            radial-gradient(ellipse at 50% 100%, rgba(255, 205, 145, 0.10), transparent 42%);
+          animation: christmasAmbient 9s ease-in-out infinite alternate;
+        }
+
+        .christmas-snowfall {
+          position: fixed;
+          inset: 0;
+          overflow: hidden;
+          pointer-events: none;
+          z-index: 2;
+        }
+        .christmas-snowflake {
+          position: absolute;
+          top: -32px;
+          color: rgba(248, 252, 255, 0.9);
+          line-height: 1;
+          font-family: Georgia, serif;
+          text-shadow: 0 0 5px rgba(255,255,255,.75), 0 0 12px rgba(190,225,245,.42);
+          will-change: transform;
+          animation: christmasSnowFall linear infinite;
+        }
+        .christmas-snowflake.large {
+          color: rgba(255,255,255,.96);
+          text-shadow: 0 0 7px rgba(255,255,255,.9), 0 0 16px rgba(195,225,245,.6);
+        }
+        @keyframes christmasSnowFall {
+          0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+          50% { transform: translate3d(var(--drift), 48vh, 0) rotate(180deg); }
+          100% { transform: translate3d(calc(var(--drift) * -1), 108vh, 0) rotate(360deg); }
+        }
+        @keyframes christmasAmbient {
+          from { opacity: .55; }
+          to { opacity: 1; }
+        }
+
+        .christmas-snowbank {
+          position: absolute;
+          z-index: 3;
+          left: 0;
+          right: 0;
+          bottom: -2px;
+          height: 0;
+          pointer-events: none;
+          overflow: hidden;
+          animation: christmasSnowBuild 240s linear forwards;
+        }
+        .christmas-snowbank-back,
+        .christmas-snowbank::before,
+        .christmas-snowbank-front {
+          content: "";
+          position: absolute;
+          left: -4%;
+          right: -4%;
+          bottom: -18px;
+          height: 66px;
+          background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(222,237,245,.98));
+          border-radius: 48% 52% 0 0 / 34% 42% 0 0;
+          box-shadow: 0 -5px 22px rgba(210,235,245,.18);
+        }
+        .christmas-snowbank-back {
+          left: -8%;
+          right: 34%;
+          bottom: -25px;
+          height: 58px;
+          opacity: .9;
+          transform: rotate(2deg);
+        }
+        .christmas-snowbank-front {
+          left: 28%;
+          right: -10%;
+          bottom: -30px;
+          height: 54px;
+          opacity: .82;
+          transform: rotate(-2deg);
+        }
+        @keyframes christmasSnowBuild {
+          0% { height: 8px; }
+          100% { height: 76px; }
+        }
+
         .fatherday-ambient {
           position: absolute;
           inset: 0;
@@ -1260,11 +1397,15 @@ const FestiveEffect = ({ overrideSeason = null }) => {
         }
 
         .festive-particle.is-snow {
-          top: -12px;
-          background-color: #ffffff;
-          border-radius: 50%;
-          box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+          top: -24px;
+          color: rgba(245, 251, 255, .9);
+          background: transparent;
+          border-radius: 0;
+          line-height: 1;
+          font-family: Georgia, serif;
+          text-shadow: 0 0 5px rgba(255,255,255,.7), 0 1px 5px rgba(175,215,235,.45);
           animation-timing-function: linear;
+          z-index: 2;
         }
 
         @keyframes festiveFallDown {
@@ -1331,6 +1472,15 @@ const FestiveEffect = ({ overrideSeason = null }) => {
             opacity: 0;
           }
         }
+        @media (prefers-reduced-motion: reduce) {
+          .christmas-ambient,
+          .christmas-snowflake,
+          .christmas-snowbank,
+          .festive-particle {
+            animation: none !important;
+          }
+        }
+
       `}</style>
     </div>
   );
@@ -1343,7 +1493,7 @@ const containerStyle = {
   width: '100vw',
   height: '100vh',
   pointerEvents: 'none',
-  zIndex: 9999,
+  zIndex: 8,
   overflow: 'hidden',
 };
 
