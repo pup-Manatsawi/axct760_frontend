@@ -7,6 +7,7 @@ function Axmq140({ theme }) {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [creditFilter, setCreditFilter] = useState('ALL'); // ALL, OVER, NORMAL
+  const [search, setSearch] = useState(''); // คำค้นหา รหัส/ชื่อลูกค้า
   const [lastUpdated, setLastUpdated] = useState(null);
 
   // 🔹 State สำหรับ Pagination
@@ -25,10 +26,10 @@ function Axmq140({ theme }) {
     return `Today Available Credit (${day} ${month} ${year})`;
   };
 
-  // รีเซ็ตกลับไปหน้า 1 เมื่อเปลี่ยนตัวกรอง
+  // รีเซ็ตกลับไปหน้า 1 เมื่อเปลี่ยนตัวกรองหรือคำค้นหา
   useEffect(() => {
     setCurrentPage(1);
-  }, [creditFilter]);
+  }, [creditFilter, search]);
 
   const headers = [
     'Customer Code',
@@ -105,11 +106,17 @@ function Axmq140({ theme }) {
     return () => clearInterval(interval);
   }, [fetchData]);
 
-  // 🔹 กรองข้อมูลตามสถานะ OverCredit
+  // 🔹 กรองข้อมูลตามสถานะ OverCredit และคำค้นหา
+  const keyword = search.trim().toLowerCase();
+
   const filteredData = data.filter((row) => {
-    if (creditFilter === 'OVER') return isOverCredit(row);
-    if (creditFilter === 'NORMAL') return !isOverCredit(row);
-    return true;
+    if (creditFilter === 'OVER' && !isOverCredit(row)) return false;
+    if (creditFilter === 'NORMAL' && isOverCredit(row)) return false;
+    if (!keyword) return true;
+
+    return [row.PMAB001, row.PMAAL004].some((v) =>
+      String(v ?? '').toLowerCase().includes(keyword)
+    );
   });
 
   // 🔹 คำนวณแบ่งหน้า Pagination
@@ -160,25 +167,25 @@ function Axmq140({ theme }) {
       padding: '32px 24px',
       maxWidth: '1940px',
       margin: '0 auto',
-      backgroundColor: 'var(--bg-color)', 
-      color: 'var(--text-color)',         
+      backgroundColor: 'var(--bg-color)',
+      color: 'var(--text-color)',
       minHeight: '100vh',
       boxSizing: 'border-box',
       transition: 'background-color 0.15s ease, color 0.15s ease' /* 🌟 [แก้ไข] สลับสลัวเฉดแบคกราวด์ใหญ่นุ่มๆ กระชับไม่ดีเลย์ */
     }}>
       {/* Header Section */}
-      <div style={{ 
-        marginBottom: '24px', 
-        display: 'flex', 
-        alignItems: 'center', 
+      <div style={{
+        marginBottom: '24px',
+        display: 'flex',
+        alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '16px',
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         padding: '24px 32px',
         borderRadius: '20px',
         boxShadow: '0 4px 18px rgba(15, 23, 42, 0.04)',
-        border: '1px solid var(--border-color)', 
+        border: '1px solid var(--border-color)',
         transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
@@ -204,14 +211,14 @@ function Axmq140({ theme }) {
             <h2 style={{
               fontSize: '24px',
               fontWeight: '800',
-              color: 'var(--text-color)', 
+              color: 'var(--text-color)',
               margin: '0 0 4px 0',
               letterSpacing: '-0.5px'
             }}>
               Customer Credit Limit Monitor
             </h2>
-            <p style={{ color: 'var(--text-color)', opacity: 0.7, fontSize: '13px', margin: 0, fontWeight: '500' }}> 
-              ระบบตรวจสอบวงเงินสินเชื่อลูกค้า (AXMQ140) 
+            <p style={{ color: 'var(--text-color)', opacity: 0.7, fontSize: '13px', margin: 0, fontWeight: '500' }}>
+              ระบบตรวจสอบวงเงินสินเชื่อลูกค้า (AXMQ140)
             </p>
           </div>
         </div>
@@ -219,7 +226,7 @@ function Axmq140({ theme }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
           {lastUpdated && (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text-color)', opacity: 0.8, fontWeight: '500' }}> 
+              <span style={{ fontSize: '12px', color: 'var(--text-color)', opacity: 0.8, fontWeight: '500' }}>
                 Last Updated: <strong style={{ color: 'var(--text-color)' }}>{lastUpdated.toLocaleTimeString('th-TH')}</strong>
               </span>
               <span style={{ fontSize: '11px', color: 'var(--text-color)', opacity: 0.5 }}>Auto-refresh 3 min</span>
@@ -228,9 +235,9 @@ function Axmq140({ theme }) {
           <button
             onClick={() => fetchData(false)}
             style={{
-              background: 'var(--card-bg)', 
-              color: 'var(--text-color)',  
-              border: '1px solid var(--border-color)', 
+              background: 'var(--card-bg)',
+              color: 'var(--text-color)',
+              border: '1px solid var(--border-color)',
               padding: '9px 18px',
               borderRadius: '9999px',
               fontSize: '13px',
@@ -304,11 +311,11 @@ function Axmq140({ theme }) {
           <div style={{
             fontSize: '13px',
             color: 'var(--text-color)',
-            backgroundColor: 'var(--bg-color)', 
+            backgroundColor: 'var(--bg-color)',
             padding: '10px 18px',
             borderRadius: '12px',
             fontWeight: '600',
-            border: '1px solid var(--border-color)', 
+            border: '1px solid var(--border-color)',
             display: 'flex',
             gap: '12px',
             transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
@@ -322,7 +329,7 @@ function Axmq140({ theme }) {
 
       {/* Filter Card */}
       <div style={{
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         padding: '20px 28px',
         borderRadius: '20px',
         boxShadow: '0 4px 18px rgba(15, 23, 42, 0.03)',
@@ -331,24 +338,24 @@ function Axmq140({ theme }) {
         alignItems: 'flex-end',
         gap: '16px',
         marginBottom: '24px',
-        border: '1px solid var(--border-color)', 
+        border: '1px solid var(--border-color)',
         transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-color)', opacity: 0.8, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Credit Status
           </label>
-          <select 
+          <select
             value={creditFilter}
             onChange={(e) => setCreditFilter(e.target.value)}
             style={{
               padding: '10px 16px',
               borderRadius: '10px',
-              border: '1px solid var(--border-color)', 
+              border: '1px solid var(--border-color)',
               fontSize: '14px',
               outline: 'none',
-              backgroundColor: 'var(--bg-color)',      
-              color: 'var(--text-color)',              
+              backgroundColor: 'var(--bg-color)',
+              color: 'var(--text-color)',
               fontWeight: '600',
               width: '260px',
               cursor: 'pointer',
@@ -363,11 +370,39 @@ function Axmq140({ theme }) {
           </select>
         </div>
 
+        {/* ช่องค้นหา */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <label htmlFor="customer-search" style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-color)', opacity: 0.8, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            Search Customer
+          </label>
+          <input
+            id="customer-search"
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Customer Code / Name"
+            style={{
+              padding: '10px 16px',
+              borderRadius: '10px',
+              border: '1px solid var(--border-color)',
+              fontSize: '14px',
+              outline: 'none',
+              backgroundColor: 'var(--bg-color)',
+              color: 'var(--text-color)',
+              fontWeight: '600',
+              width: '300px',
+              colorScheme: isDark ? 'dark' : 'light',
+            }}
+            onFocus={(e) => e.target.style.borderColor = '#4f46e5'}
+            onBlur={(e) => e.target.style.borderColor = 'var(--border-color)'}
+          />
+        </div>
+
         <div style={{ marginLeft: 'auto' }}>
           <button
             onClick={exportToExcel}
             style={{
-              background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)', 
+              background: 'linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)',
               color: 'white',
               border: 'none',
               padding: '11px 24px',
@@ -402,10 +437,10 @@ function Axmq140({ theme }) {
 
       {/* Content Section */}
       <div style={{
-        backgroundColor: 'var(--card-bg)', 
+        backgroundColor: 'var(--card-bg)',
         borderRadius: '20px',
         boxShadow: '0 4px 20px rgba(15, 23, 42, 0.04)',
-        border: '1px solid var(--border-color)', 
+        border: '1px solid var(--border-color)',
         overflow: 'hidden',
         transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
       }}>
@@ -414,7 +449,7 @@ function Axmq140({ theme }) {
             <div style={{
               width: '44px',
               height: '44px',
-              border: '3px solid var(--border-color)', 
+              border: '3px solid var(--border-color)',
               borderTop: '3px solid #4f46e5',
               borderRadius: '50%',
               animation: 'spin 0.8s linear infinite'
@@ -426,8 +461,8 @@ function Axmq140({ theme }) {
               }
             `}</style>
             <div>
-              <p style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '700', color: 'var(--text-color)' }}>Searching partner credit info...</p> 
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>Fetching live ERP data, please wait...</p> 
+              <p style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '600', color: 'var(--text-color)' }}>กำลังโหลดข้อมูล...</p>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>正在載入資料，請稍候...</p>
             </div>
           </div>
         ) : filteredData.length === 0 ? (
@@ -436,13 +471,13 @@ function Axmq140({ theme }) {
               width: '60px',
               height: '60px',
               borderRadius: '18px',
-              backgroundColor: 'var(--bg-color)', 
+              backgroundColor: 'var(--bg-color)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--text-color)', 
+              color: 'var(--text-color)',
               opacity: 0.7,
-              border: '1px solid var(--border-color)' 
+              border: '1px solid var(--border-color)'
             }}>
               <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -450,8 +485,8 @@ function Axmq140({ theme }) {
               </svg>
             </div>
             <div>
-              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '700', color: 'var(--text-color)' }}>No data found in the system.</h4> 
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>No Customers match this status.</p> 
+              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '700', color: 'var(--text-color)' }}>No data found in the system.</h4>
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-color)', opacity: 0.7 }}>No customers match your search or status.</p>
             </div>
           </div>
         ) : (
@@ -463,16 +498,16 @@ function Axmq140({ theme }) {
             }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1000, textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ backgroundColor: 'var(--bg-color)' }}> 
+                  <tr style={{ backgroundColor: 'var(--bg-color)' }}>
                     {headers.map((h, i) => (
                       <th
                         key={i}
                         style={{
                           position: 'sticky',
                           top: 0,
-                          backgroundColor: 'var(--bg-color)', 
-                          color: 'var(--text-color)',         
-                          borderBottom: '2px solid var(--border-color)', 
+                          backgroundColor: 'var(--bg-color)',
+                          color: 'var(--text-color)',
+                          borderBottom: '2px solid var(--border-color)',
                           borderRight: '1px solid var(--border-color)',
                           padding: '16px 20px',
                           fontSize: '12px',
@@ -491,14 +526,14 @@ function Axmq140({ theme }) {
                 <tbody>
                   {currentRows.map((row, idx) => {
                     const over = isOverCredit(row); // ถ้าช่องใดใน 3 ช่องติดลบ over จะเป็น true ทั้งแถว
-                  
+
                     // 🌟 ปรับเฉดแถวสลับและแถว Over Credit ให้เป็นโทนพาสเทลสลัว ถนอมสายตาอย่างลงตัวในโหมดมืด
-                    let defaultBg = over 
-                      ? (isDark ? '#451a1a' : '#ffe4e6') 
+                    let defaultBg = over
+                      ? (isDark ? '#451a1a' : '#ffe4e6')
                       : (idx % 2 === 0 ? 'var(--card-bg)' : 'var(--bg-color)');
-                    
-                    let hoverBg = over 
-                      ? (isDark ? '#5a2323' : '#fecdd3') 
+
+                    let hoverBg = over
+                      ? (isDark ? '#5a2323' : '#fecdd3')
                       : 'var(--border-color)';
 
                     return (
@@ -513,7 +548,7 @@ function Axmq140({ theme }) {
                       >
                         {mapRow(row).map((value, i) => {
                           const isNumberCol = i >= 3; // คอลัมน์ที่ 3 เป็นต้นไปเป็นตัวเลขเงิน
-                          
+
                           // ตรวจสอบว่าตัวเลขในเซลล์นี้ติดลบหรือไม่ (< 0)
                           const numVal = parseFloat(value);
                           const isNegative = isNumberCol && !isNaN(numVal) && numVal < 0;
@@ -524,13 +559,13 @@ function Axmq140({ theme }) {
                             <td
                               key={i}
                               style={{
-                                borderBottom: '1px solid var(--border-color)', 
+                                borderBottom: '1px solid var(--border-color)',
                                 borderRight: '1px solid var(--border-color)',
                                 padding: '14px 20px',
                                 fontSize: '13px',
                                 // เมื่อติดลบในโหมดมืดจะใช้สีแดงชมพูอ่อนสว่างเด่นอ่านง่ายพรีเมียม (#fca5a5) แทนสีแดงทึบเข้มของโหมดสว่างครับ
-                                color: isNegative 
-                                  ? (isDark ? '#fca5a5' : '#991b1b') 
+                                color: isNegative
+                                  ? (isDark ? '#fca5a5' : '#991b1b')
                                   : 'var(--text-color)',
                                 fontWeight: isNegative ? '700' : '400',
                                 textAlign: isNumberCol ? 'right' : 'left',
@@ -556,13 +591,13 @@ function Axmq140({ theme }) {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '18px 28px',
-                borderTop: '1px solid var(--border-color)', 
-                backgroundColor: 'var(--card-bg)',         
+                borderTop: '1px solid var(--border-color)',
+                backgroundColor: 'var(--card-bg)',
                 flexWrap: 'wrap',
                 gap: '12px',
                 transition: 'background-color 0.15s ease, border-color 0.15s ease' /* 🌟 [แก้ไข] */
               }}>
-                <div style={{ fontSize: '13px', color: 'var(--text-color)', opacity: 0.8, fontWeight: '500' }}> 
+                <div style={{ fontSize: '13px', color: 'var(--text-color)', opacity: 0.8, fontWeight: '500' }}>
                   Page <strong style={{ color: 'var(--text-color)' }}>{currentPage}</strong> of <strong style={{ color: 'var(--text-color)' }}>{totalPages}</strong> (Showing rows {indexOfFirstRow + 1} - {Math.min(indexOfLastRow, filteredData.length)} of {filteredData.length})
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -572,7 +607,7 @@ function Axmq140({ theme }) {
                     style={{
                       padding: '8px 16px',
                       borderRadius: '8px',
-                      border: '1px solid var(--border-color)', 
+                      border: '1px solid var(--border-color)',
                       backgroundColor: currentPage === 1 ? 'var(--bg-color)' : 'var(--card-bg)',
                       color: currentPage === 1 ? 'var(--border-color)' : 'var(--text-color)',
                       fontSize: '13px',
@@ -595,7 +630,7 @@ function Axmq140({ theme }) {
                     style={{
                       padding: '8px 16px',
                       borderRadius: '8px',
-                      border: '1px solid var(--border-color)', 
+                      border: '1px solid var(--border-color)',
                       backgroundColor: currentPage === totalPages ? 'var(--bg-color)' : 'var(--card-bg)',
                       color: currentPage === totalPages ? 'var(--border-color)' : 'var(--text-color)',
                       fontSize: '13px',
@@ -618,6 +653,7 @@ function Axmq140({ theme }) {
           </>
         )}
       </div>
+
     </div>
   );
 }

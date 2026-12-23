@@ -65,13 +65,13 @@ function AppContent() {
   return (
     
     <>
-    <FestiveEffect/>  {/*overrideSeason="thaidress"*/ }
+   <FestiveEffect/> {/*<FestiveEffect overrideSeason="newyear" />*/}
       {/* 🌟 ส่งตัวแปร theme และฟังก์ชัน toggleTheme ไปให้ Navbar */}
       {!hideNavbar && (
         <Navbar role={role} theme={theme} toggleTheme={toggleTheme} />
       )}
 
-      {/* ✅ Content */}
+{/* ✅ Content */}
       <div style={{ padding: 20 }}>
         <Routes>
           {/* ================= ROOT ================= */}

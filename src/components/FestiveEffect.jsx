@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import SantaSleigh from './SantaSleigh';
+import NewYearShow from './NewYearShow';
+import CnyShow from './CnyShow';
 
 // ตารางช่วงวันของเทศกาลตามปี (รูปแบบ: 'MM-DD' ถึง 'MM-DD')
 const SEASON_SCHEDULE_BY_YEAR = {
@@ -1182,6 +1184,8 @@ const FestiveEffect = ({ overrideSeason = null }) => {
         </>
       )}
       {isChristmas && <SantaSleigh />}
+      {activeSeason === 'newyear' && <NewYearShow />}
+      {activeSeason === 'cny' && <CnyShow />}
       {isFatherDay && (
         <>
           <div className="fatherday-ambient" />
